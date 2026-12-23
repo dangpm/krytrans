@@ -181,6 +181,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let f = p.first { Vocab.shared.add(f); Vocab.shared.add(f) }
             check("không lưu trùng từ", Vocab.shared.cards.count == 1)
             check("key sai bị từ chối", await Claude.check("sk-ant-sai") != nil)
+            let wrong = await Claude.check("kt-sai"); print("     mã team sai:", wrong ?? "?"); check("mã team sai bị từ chối", wrong?.contains("Mã team") == true)
+            let code = "kt-" + String(repeating: "a", count: 31) + "-"
+            check("lấy đúng mã từ lời nhắn", Claude.clean("Mã KryTrans của An: \(code)\n\n1. Tải app") == code && Claude.clean(" sk-ant-ngan ") == "sk-ant-ngan")
             print(bad == 0 ? "TẤT CẢ ĐẠT" : "\(bad) HỎNG"); exit(bad == 0 ? 0 : 1)
         }
     }

@@ -8,7 +8,7 @@ Nhắn tiếng Việt, người kia đọc tiếng Anh. App nhỏ trên thanh me
 
 App dịch tiếng Anh cho Mac, hợp với ai hay nhắn tin công việc bằng tiếng Anh trên WeChat.
 
-**English:** KryTrans is a free, open source Vietnamese ↔ English translator for macOS. It lives in the menu bar and translates in place: the message you are typing, any selected text, or a whole WeChat conversation in a side panel. It uses your own Claude API key and never sends messages for you. The interface is in Vietnamese.
+**English:** KryTrans is a free, open source Vietnamese ↔ English translator for macOS. It lives in the menu bar and translates in place: the message you are typing, any selected text, or a whole WeChat conversation in a side panel. It uses your own Claude API key (or a team code from your manager) and never sends messages for you. The interface is in Vietnamese.
 
 | Phím tắt | Việc |
 |---|---|
@@ -21,20 +21,21 @@ Ngoài ra có sổ từ ôn theo lịch giãn cách, góp ý bằng tiếng Vi�
 ## Cần có
 
 - macOS 15 trở lên. Bản tải về chạy cho cả Apple Silicon và Intel; bản Intel chưa được thử trên máy thật.
-- [API key Claude](https://platform.claude.com). Bạn trả tiền trực tiếp cho Anthropic theo lượng dùng.
+- [API key Claude](https://platform.claude.com), bạn trả tiền trực tiếp cho Anthropic theo lượng dùng. Hoặc mã team (`kt-…`) do người quản lý cấp.
 
 ## Cài
 
 1. Tải `.dmg` ở [Releases](https://github.com/dangpm/krytrans/releases), kéo KryTrans vào Applications rồi mở.
 2. App chưa được Apple xác minh nên lần đầu máy sẽ chặn. Vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật, bấm "Vẫn mở". Nếu ngại, hãy tự build theo phần dưới.
-3. Dán API key, bật quyền Trợ năng.
+3. Dán API key hoặc mã team, bật quyền Trợ năng.
 
 ## Riêng tư
 
-- Câu cần dịch, vài câu gần đó và quy tắc liên quan được gửi thẳng từ máy bạn tới Anthropic.
+- Câu cần dịch, vài câu gần đó và quy tắc liên quan được gửi thẳng từ máy bạn tới Anthropic. Dùng mã team thì câu đi qua hub của người quản lý trước; hub chỉ ghi số lượt và số tiền, không lưu nội dung.
 - Khi khung chat WeChat đang mở, các tin đang hiện được dịch tự động. Tắt được trong cài đặt.
 - API key nằm trong Keychain. Bộ nhớ, góp ý và sổ từ nằm ở `~/Library/Application Support/KryTrans`.
-- Không có máy chủ riêng, không thu thập số liệu.
+- Dùng API key riêng thì không có máy chủ nào đứng giữa. App không thu thập số liệu.
+- Địa chỉ hub nằm ở `Claude.hub` trong `Sources/KryTrans/Claude.swift`. Tự dựng hub khác thì đổi dòng đó.
 
 ## Tự build
 

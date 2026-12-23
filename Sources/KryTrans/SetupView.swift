@@ -7,12 +7,12 @@ final class KeyState: ObservableObject {
     @Published var ok = Claude.credentials() != nil
     @Published var busy = false
     func save() {
-        let k = key.trimmingCharacters(in: .whitespacesAndNewlines); guard !k.isEmpty, !busy else { return }
-        busy = true; status = "Đang kiểm key…"
+        let k = Claude.clean(key); guard !k.isEmpty, !busy else { return }
+        busy = true; status = "Đang kiểm…"; let team = Claude.isTeam(k)
         Task {
             if let e = await Claude.check(k) { status = e }
-            else if KeyStore.save(k) { key = ""; status = "Key dùng được, đã cất trong Keychain của máy này." }
-            else { status = "Không cất được key vào Keychain." }
+            else if KeyStore.save(k) { key = ""; status = (team ? "Mã team" : "API key") + " dùng được, đã cất trong Keychain của máy này." }
+            else { status = "Không cất được vào Keychain." }
             ok = Claude.credentials(refresh: true) != nil; busy = false
         }
     }
@@ -23,7 +23,7 @@ struct KeyField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                SecureField("API key", text: $k.key, prompt: Text(k.ok ? "Đã có key. Dán key khác để thay" : "Dán API key (sk-ant-…)")).labelsHidden().font(.vi(13)).onSubmit { k.save() }.field(9)
+                SecureField("API key hoặc mã team", text: $k.key, prompt: Text(k.ok ? "Đã có. Dán key hoặc mã khác để thay" : "sk-ant-… hoặc kt-…")).labelsHidden().font(.vi(13)).onSubmit { k.save() }.field(9)
                 Button(k.busy ? "Đang kiểm" : "Lưu") { k.save() }.buttonStyle(Pill(tone: k.key.isEmpty ? .soft : .main)).disabled(k.key.isEmpty || k.busy)
             }
             if !k.status.isEmpty { Text(k.status).font(.vi(12)).foregroundStyle(Ink.dim) }
@@ -50,7 +50,7 @@ struct SetupView: View {
                 }
             }.padding(28).frame(width: 272).frame(maxHeight: .infinity, alignment: .leading).foregroundStyle(.white).background(Mesh()).environment(\.colorScheme, .dark)
             VStack(alignment: .leading, spacing: 24) {
-                step("API key Claude", k.ok, "Lấy ở platform.claude.com, hoặc xin người quản lý. Key chỉ nằm trên máy này.") { KeyField(k: k) }
+                step("API key hoặc mã team", k.ok, "Tạo key ở platform.claude.com, hoặc xin mã team của người quản lý. Dùng mã team thì câu cần dịch đi qua hub của team; hub không lưu nội dung.") { KeyField(k: k) }
                 step("Quyền Trợ năng", ui.trusted, "Để app lấy chữ bạn bôi đen và đưa câu dịch vào ô chat.") { if !ui.trusted { Button("Bật quyền") { TextBridge.askPermission() }.buttonStyle(Pill(tone: .main)) } }
                 step("Bộ từ của team", nil, "Có file .json từ người quản lý thì nạp, không có thì bỏ qua.") { Button("Nạp file…", action: importTeam).buttonStyle(Pill()) }
                 Spacer(minLength: 0)

@@ -27,8 +27,20 @@ enum KeyStore {
 enum Claude {
     private static var cached: (key: String, workspace: String?)?
 
+    /// Mã team (kt-…) đi qua hub của người quản lý. API key riêng (sk-ant-…) gọi thẳng Claude.
+    static let hub = "https://auto.dang.pm"
+    static func isTeam(_ key: String) -> Bool { key.hasPrefix("kt-") }
+    private static func base(_ key: String?) -> String { key.map(isTeam) == true ? hub : "https://api.anthropic.com" }
+
+    /// Dán nguyên lời nhắn của người quản lý cũng được: chỉ lấy phần mã.
+    static func clean(_ pasted: String) -> String {
+        if let r = pasted.range(of: #"\b(kt-[A-Za-z0-9_-]{32}|sk-ant-[A-Za-z0-9_-]{20,})"#, options: .regularExpression) { return String(pasted[r]) }
+        return pasted.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     static func credentials(refresh: Bool = false) -> (key: String, workspace: String?)? {
         if !refresh, let c = cached { return c }
+        if let k = ProcessInfo.processInfo.environment["QT_KEY"], !k.isEmpty { cached = (k, nil); return cached }   // chỉ để chạy bộ kiểm
         if let k = KeyStore.read(), !k.isEmpty { cached = (k, nil); return cached }
         // Máy có sẵn file env chung thì dùng luôn, không chép key đi đâu.
         let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/anthropic-api.env")
@@ -45,7 +57,7 @@ enum Claude {
     }
 
     private static func request(_ path: String, _ cred: (key: String, workspace: String?)) -> URLRequest {
-        var r = URLRequest(url: URL(string: "https://api.anthropic.com/v1/\(path)")!, timeoutInterval: 30)
+        var r = URLRequest(url: URL(string: "\(base(cred.key))/v1/\(path)")!, timeoutInterval: 30)
         r.setValue(cred.key, forHTTPHeaderField: "x-api-key")
         if let w = cred.workspace { r.setValue(w, forHTTPHeaderField: "anthropic-workspace-id") }
         r.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
@@ -57,13 +69,13 @@ enum Claude {
         do {
             let (d, resp) = try await URLSession.shared.data(for: request("models?limit=1", (key, nil)))
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            return code == 200 ? nil : explain(code, String(decoding: d, as: UTF8.self))
+            return code == 200 ? nil : explain(code, String(decoding: d, as: UTF8.self), team: isTeam(key))
         } catch { return friendly(error) }
     }
 
     static func send(model: String, system: String, user: String, schema: [String: Any]? = nil,
                      onUpdate: (@MainActor (String) -> Void)? = nil) async throws -> String {
-        guard let cred = credentials() else { throw TranslateError(errorDescription: "Chưa có API key Claude. Mở Cài đặt, mục Chung để nhập.") }
+        guard let cred = credentials() else { throw TranslateError(errorDescription: "Chưa có API key hoặc mã team. Mở Cài đặt, mục Chung để nhập.") }
         var out: [String: Any] = ["effort": "low"]
         if let schema { out["format"] = ["type": "json_schema", "schema": schema] }
         var body: [String: Any] = ["model": model, "max_tokens": 16000, "stream": true, "output_config": out,
@@ -82,7 +94,7 @@ enum Claude {
         guard code == 200 else {
             var raw = ""
             for try await l in bytes.lines { raw += l }
-            throw TranslateError(errorDescription: explain(code, raw))
+            throw TranslateError(errorDescription: explain(code, raw, team: isTeam(cred.key)))
         }
         var text = "", stop: String?
         for try await line in bytes.lines where line.hasPrefix("data:") {
@@ -107,7 +119,12 @@ enum Claude {
         return final
     }
 
-    private static func explain(_ code: Int, _ raw: String) -> String {
+    private static func explain(_ code: Int, _ raw: String, team: Bool) -> String {
+        if team {   // hub trả sẵn câu tiếng Việt: mã sai, bị khoá, hết hạn mức…
+            let e = (try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any])?["error"] as? [String: Any]
+            if e?["type"] as? String == "hub_error", let m = e?["message"] as? String { return m }
+            return "Hub của team đang gặp lỗi, thử lại sau ít phút."
+        }
         if raw.contains("credit balance") { return "Tài khoản API Claude hết tiền, cần nạp thêm." }
         switch code {
         case 401, 403: return "API key Claude không hợp lệ hoặc đã bị thu hồi."
@@ -126,7 +143,7 @@ enum Claude {
 
     /// Mở sẵn kết nối để câu đầu tiên không phải chờ bắt tay TLS.
     static func prewarm() {
-        var r = URLRequest(url: URL(string: "https://api.anthropic.com/")!); r.httpMethod = "HEAD"
+        var r = URLRequest(url: URL(string: base(credentials()?.key))!); r.httpMethod = "HEAD"
         URLSession.shared.dataTask(with: r).resume()
     }
 }

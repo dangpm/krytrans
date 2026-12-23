@@ -5,7 +5,7 @@ Cần macOS 15 trở lên, máy Intel hay Apple Silicon đều được.
 2. Mở app. Máy sẽ báo không xác minh được nhà phát triển. Bấm Done.
    Chỉ làm tiếp nếu bạn nhận file này trực tiếp từ người quản lý.
 3. Vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật, kéo xuống dưới, bấm "Vẫn mở" (Open Anyway).
-4. Làm theo màn thiết lập: dán API key riêng của bạn, bật quyền Trợ năng, nạp file bộ từ của team nếu có.
+4. Làm theo màn thiết lập: dán mã team người quản lý gửi (bắt đầu bằng kt-; dán cả lời nhắn cũng được), bật quyền Trợ năng, nạp file bộ từ của team nếu có.
 
 CÁCH DÙNG
 Option + C: mở khung chat cạnh WeChat. Tin đang hiện được dịch sẵn. Gõ tiếng Việt, Enter, đọc lại, Enter lần nữa trong WeChat để gửi.
@@ -15,6 +15,6 @@ Góp ý: nói chỗ dịch chưa đúng, lần sau app dịch theo.
 Học từ: lưu từ hay gặp, ôn trong menu của app trên thanh trên cùng.
 
 RIÊNG TƯ
-Tin nhắn cần dịch được gửi tới Claude (Anthropic). Khi khung chat WeChat đang mở, các tin đang hiện được dịch tự động.
-API key, bộ nhớ và sổ từ nằm trên máy của bạn. App không tự gửi tin nhắn.
-Không chia sẻ API key cho người khác.
+Tin nhắn cần dịch đi qua hub của team rồi tới Claude (Anthropic). Hub chỉ ghi số lượt và số tiền, không lưu nội dung. Khi khung chat WeChat đang mở, các tin đang hiện được dịch tự động.
+Mã team, bộ nhớ và sổ từ nằm trên máy của bạn. App không tự gửi tin nhắn.
+Mã team là của riêng bạn, đừng gửi cho người khác. Máy mất hoặc lộ mã thì báo người quản lý để đổi.

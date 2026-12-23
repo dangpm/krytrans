@@ -116,7 +116,7 @@ struct SettingsView: View {
                 model("Sonnet 5.6", "Tự nhiên hơn", "claude-sonnet-5-6"); model("Haiku 5.5", "Rẻ hơn nhiều", "claude-haiku-5-5")
             }
         }
-        block("API key Claude") { KeyField(k: k).card() }
+        block("API key hoặc mã team", "Dùng mã team thì câu cần dịch đi qua hub của team rồi tới Claude. Hub không lưu nội dung.") { KeyField(k: k).card() }
         block("Team", "Chia sẻ giọng văn, từ điển và luật chung. File không chứa API key, câu chat hay ghi chú về người.") {
             HStack(spacing: 8) { Button("Xuất file…") { team(true) }; Button("Nạp file…") { team(false) } }.buttonStyle(Pill())
         }
