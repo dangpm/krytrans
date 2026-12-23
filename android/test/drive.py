@@ -83,6 +83,11 @@ def toi_va_chu_to():
 
 if not os.environ.get("TEAM_CODE"): print("BỎ QUA: chưa có secret ANDROID_TEST_CODE (mã team để thử)"); sys.exit(0)
 print(subprocess.run(["adb", "install", sys.argv[1]], capture_output=True, text=True).stdout); sh("logcat", "-c")
-for f in (nhap_ma, dich, boi_den, bong_bong, ban_phim, so_tu, toi_va_chu_to): step(f)
+# Máy ảo mới bật hay báo app hệ thống treo, hộp đó che mất màn cần thử. Treo của chính KryTrans được kiểm riêng ở cuối.
+sh("settings", "put", "global", "hide_error_dialogs", "1"); time.sleep(15); sh("input", "keyevent", "3"); time.sleep(3)
+step(nhap_ma)
+if bad: print("DỪNG: chưa nhập được mã, thử tiếp vô nghĩa"); sys.exit(1)
+for f in (dich, boi_den, bong_bong, ban_phim, so_tu, toi_va_chu_to): step(f)
 crash = sh("logcat", "-d", "-b", "crash"); check("không văng app", P not in crash, crash[-2500:] if P in crash else "")
+anr = sh("logcat", "-d", "-s", "ActivityManager:E"); check("KryTrans không bị treo", f"ANR in {P}" not in anr)
 print("KẾT QUẢ:", "TẤT CẢ ĐẠT" if not bad else f"{len(bad)} HỎNG: {bad}"); sys.exit(bool(bad))
