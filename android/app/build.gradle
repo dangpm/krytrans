@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'pm.dang.krytrans'
+    compileSdk 35
+    defaultConfig { applicationId 'pm.dang.krytrans'; minSdk 30; targetSdk 35; versionCode 1; versionName '0.1.0' }
+    signingConfigs { release {
+        if (System.getenv('KS_FILE')) { storeFile file(System.getenv('KS_FILE')); storeType 'pkcs12'; storePassword System.getenv('KS_PASS'); keyAlias 'krytrans'; keyPassword System.getenv('KS_PASS') }
+    } }
+    buildTypes { release { minifyEnabled false; if (System.getenv('KS_FILE')) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'SetTextI18n', 'HardcodedText', 'OldTargetApi', 'GradleDependency' }
+}

@@ -1,0 +1,85 @@
+"""Lái app thật trên máy ảo: nhập mã, dịch hai chiều, bôi đen, bong bóng, bàn phím, sổ từ. Chụp từng màn."""
+import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
+os.makedirs("shots", exist_ok=True); P = "pm.dang.krytrans"; bad = []; n = 0
+def sh(*a, t=60): return subprocess.run(["adb", "shell", *a], capture_output=True, text=True, timeout=t).stdout
+def q(s): return "'" + s.replace("'", "'\\''") + "'"
+def shot(name):
+    global n; n += 1
+    with open(f"shots/{n:02d}-{name}.png", "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, timeout=60)
+def nodes():
+    for _ in range(4):
+        sh("uiautomator", "dump", "--windows", "/sdcard/u.xml"); x = subprocess.run(["adb", "exec-out", "cat", "/sdcard/u.xml"], capture_output=True).stdout
+        try: return list(ET.fromstring(x).iter("node"))
+        except ET.ParseError: time.sleep(1)
+    return []
+def texts(): return [x.get("text") or x.get("content-desc") or "" for x in nodes()]
+def find(t, exact=True, cls=None):
+    for x in nodes():
+        for v in (x.get("text"), x.get("content-desc")):
+            if v and (v == t if exact else t in v) and (not cls or x.get("class") == cls): return x
+def mid(x): a = list(map(int, re.findall(r"-?\d+", x.get("bounds")))); return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
+def tap(t, exact=True, scroll=0, cls=None):
+    for i in range(scroll + 1):
+        x = find(t, exact, cls)
+        if x is not None: a, b = mid(x); sh("input", "tap", str(a), str(b)); time.sleep(1); return True
+        if i < scroll: sh("input", "swipe", "700", "2000", "700", "1200", "300"); time.sleep(.7)
+    check(f"thấy '{t}'", False); return False
+def wait(f, s=25):
+    e = time.time() + s
+    while time.time() < e:
+        if f(): return True
+        time.sleep(1)
+    return False
+def check(name, ok, info=""):
+    print("ĐẠT " if ok else "HỎNG", name, info, flush=True); ok or bad.append(name)
+def has(t): return any(t in x for x in texts())
+def step(f):
+    try: f()
+    except Exception as e: check(f.__name__, False, repr(e))
+    shot(f.__name__ + "-cuoi")
+
+def nhap_ma():
+    sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(3); shot("chao")
+    x = find("Ô nhập mã"); x = x if x is not None else find("Dán mã", False); a, b = mid(x); sh("input", "tap", str(a), str(b)); time.sleep(1)
+    sh("input", "text", "kt-sai"); sh("input", "keyevent", "4"); tap("Lưu mã"); check("mã sai bị từ chối", wait(lambda: has("Mã chưa đúng"), 8)); shot("ma-sai")
+    a, b = mid(find("Ô nhập mã", False) if find("Ô nhập mã", False) is not None else [y for y in nodes() if y.get("class") == "android.widget.EditText"][0]); sh("input", "tap", str(a), str(b)); sh("input", "keyevent", "123"); sh("input", "keyevent", *["67"] * 12)
+    sh("input", "text", os.environ["TEAM_CODE"]); sh("input", "keyevent", "4"); tap("Lưu mã"); check("mã team dùng được", wait(lambda: has("Mã team dùng được"), 20))
+def dich():
+    tap("Dịch"); time.sleep(1); sh("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain", "-n", P + "/.SheetActivity", "--es", "android.intent.extra.TEXT", q("chị ơi hàng về trễ 2 ngày, thứ 6 em gửi nha"))
+    check("chia sẻ, Việt sang Anh", wait(lambda: has("Người nhận sẽ hiểu"), 40), str([x for x in texts() if "Friday" in x or "hiểu" in x])); shot("viet-anh")
+    tap("Góp ý"); shot("gop-y"); sh("input", "text", "noi%sthan%smat%shon"); sh("input", "keyevent", "4"); tap("Sửa lại"); check("góp ý thành luật", wait(lambda: has("Đã nhớ:") or has("riêng câu này nên"), 45), str([x for x in texts() if "nhớ" in x or "riêng" in x])); shot("sau-gop-y")
+    tap("Học từ"); check("từ đáng học", wait(lambda: has("Lưu") or has("không có từ nào"), 30)); shot("tu-dang-hoc")
+    if find("Lưu") is not None: tap("Lưu"); check("đã lưu từ", has("Đã lưu"))
+    tap("Chép"); time.sleep(2)
+def boi_den():
+    sh("am", "start", "-W", "-a", "android.intent.action.PROCESS_TEXT", "-t", "text/plain", "-n", P + "/.SheetActivity", "--es", "android.intent.extra.PROCESS_TEXT", q("The supplier fell through, so we might have to push the opening to the 14th."))
+    check("bôi đen, Anh sang Việt", wait(lambda: has("Trả lời") or has("Thay vào ô"), 30), str([x for x in texts() if "14" in x])); check("ô sửa được thì có nút thay", has("Thay vào ô")); shot("anh-viet"); sh("input", "keyevent", "4")
+    r = sh("cmd", "package", "query-activities", "--brief", "-a", "android.intent.action.PROCESS_TEXT", "-t", "text/plain"); check("có trong menu bôi đen", P in r)
+def bong_bong():
+    sh("appops", "set", P, "SYSTEM_ALERT_WINDOW", "allow"); sh("pm", "grant", P, "android.permission.POST_NOTIFICATIONS"); sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(1); tap("Cài đặt"); shot("cai-dat"); tap("Bật bong bóng", scroll=2); time.sleep(2)
+    check("dịch vụ bong bóng chạy", "BubbleService" in sh("dumpsys", "activity", "services", P))
+    # chép một tin tiếng Anh ở app khác rồi chạm bong bóng
+    sh("am", "start", "-W", "-a", "android.intent.action.SENDTO", "-d", "sms:5550100", "--es", "sms_body", q("Can we move the meeting to Tuesday morning?")); time.sleep(5); shot("tin-nhan")
+    x = next((y for y in nodes() if y.get("class") == "android.widget.EditText" and "Tuesday" in (y.get("text") or "")), None); check("mở được app nhắn tin", x is not None)
+    if x is not None: a, b = mid(x); sh("input", "tap", str(a), str(b)); time.sleep(1); sh("input", "keycombination", "113", "29"); time.sleep(.5); sh("input", "keycombination", "113", "31"); time.sleep(1); sh("input", "keyevent", "4"); time.sleep(1)
+    shot("co-bong-bong"); tap("Dịch câu vừa chép"); check("bong bóng tự dịch câu vừa chép", wait(lambda: has("Trả lời"), 30), str([x for x in texts() if "thứ" in x.lower()])); shot("bong-bong-mo")
+    tap("Đóng"); check("đóng rồi bong bóng hiện lại", wait(lambda: has("Dịch câu vừa chép"), 5))
+def ban_phim():
+    I = P + "/.Ime"; sh("ime", "enable", I); check("bàn phím bật được", I in sh("ime", "list", "-s"))
+    sh("am", "force-stop", "com.google.android.apps.messaging"); sh("am", "start", "-W", "-a", "android.intent.action.SENDTO", "-d", "sms:5550100", "--es", "sms_body", q("mai em gửi hoá đơn cho chị nha, tổng 1.250 đô")); time.sleep(5)
+    x = next((y for y in nodes() if y.get("class") == "android.widget.EditText" and "1.250" in (y.get("text") or "")), None); check("ô có câu Việt", x is not None)
+    if x is None: return
+    a, b = mid(x); sh("input", "tap", str(a), str(b)); time.sleep(1); sh("ime", "set", I); time.sleep(1); shot("ban-phim-dang-dich")
+    f = lambda: next((y.get("text") for y in nodes() if y.get("class") == "android.widget.EditText" and "1,250" in (y.get("text") or "")), None)
+    check("câu trong ô đổi sang Anh", wait(lambda: f() is not None, 30), str(f())); wait(lambda: has("Người nhận sẽ hiểu"), 20); shot("ban-phim-xong")
+    tap("Hoàn tác"); check("hoàn tác", wait(lambda: any("1.250" in (y.get("text") or "") for y in nodes() if y.get("class") == "android.widget.EditText"), 5))
+def so_tu():
+    sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(1); tap("Học từ"); shot("so-tu"); tap("Xem nghĩa"); shot("nghia"); tap("Nhớ"); check("ôn xong một từ", wait(lambda: has("ôn xong") or has("Xem nghĩa"), 5))
+def toi_va_chu_to():
+    sh("cmd", "uimode", "night", "yes"); sh("settings", "put", "system", "font_scale", "1.3"); time.sleep(2); sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(2); tap("Cài đặt"); shot("toi-cai-dat"); tap("Dịch"); shot("toi-dich")
+    sh("svc", "wifi", "disable"); sh("svc", "data", "disable"); time.sleep(3); sh("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain", "-n", P + "/.SheetActivity", "--es", "android.intent.extra.TEXT", q("chào chị")); check("mất mạng thì báo", wait(lambda: has("Không kết nối được mạng"), 25))
+
+print(subprocess.run(["adb", "install", sys.argv[1]], capture_output=True, text=True).stdout); sh("logcat", "-c")
+for f in (nhap_ma, dich, boi_den, bong_bong, ban_phim, so_tu, toi_va_chu_to): step(f)
+crash = sh("logcat", "-d", "-b", "crash"); check("không văng app", P not in crash, crash[-2500:] if P in crash else "")
+print("KẾT QUẢ:", "TẤT CẢ ĐẠT" if not bad else f"{len(bad)} HỎNG: {bad}"); sys.exit(bool(bad))
