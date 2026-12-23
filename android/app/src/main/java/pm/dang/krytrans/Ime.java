@@ -78,7 +78,7 @@ public final class Ime extends InputMethodService implements Keys.Host {
     @Override public void globe() { flush(); if (!switchToPreviousInputMethod()) getSystemService(InputMethodManager.class).showInputMethodPicker(); }
     private void flush() { raw = ""; InputConnection ic = getCurrentInputConnection(); if (ic != null) ic.finishComposingText(); }
     private void cap() { InputConnection ic = getCurrentInputConnection(); EditorInfo e = getCurrentInputEditorInfo(); keys.auto(!secret && ic != null && e != null && ic.getCursorCapsMode(e.inputType) != 0); }
-    @Override public void onUpdateSelection(int os, int oe, int ns, int ne, int cs, int ce) { super.onUpdateSelection(os, oe, ns, ne, cs, ce); if (!raw.isEmpty() && (ns != ce || ne != ce) && ce >= 0) flush(); }
+    @Override public void onUpdateSelection(int os, int oe, int ns, int ne, int cs, int ce) { super.onUpdateSelection(os, oe, ns, ne, cs, ce); if (!raw.isEmpty() && (ns != ce || ne != ce) && ce >= 0) flush(); if (raw.isEmpty()) cap(); }
 
     // ---- đọc tin vừa copy ----
     private void offer() {

@@ -73,6 +73,7 @@ def ban_phim():
         pos = {}
         for y in nodes():
             d = (y.get("content-desc") or "").lower()
+            d = {"dấu phẩy": ",", "dấu chấm": "."}.get(d, d)
             if len(d) == 1 or d in ("dấu cách", "xoá"): pos[d] = mid(y)
         pos[" "] = pos["dấu cách"]; pos["<"] = pos["xoá"]
         sh(";".join("input tap %d %d" % pos[c] for c in s), t=120); time.sleep(1)
@@ -84,7 +85,7 @@ def ban_phim():
     mo("Are you free to join a quick call this afternoon?"); sh("input", "keycombination", "113", "29"); time.sleep(.5); sh("input", "keycombination", "113", "31")
     check("copy là bàn phím tự đọc tin", wait(lambda: has("Tin vừa copy:"), 25), str([x for x in texts() if "chiều" in x])); shot("ban-phim-doc-tin")
     sh("input", "keyevent", "67"); time.sleep(1); check("ô đã trống", "free" not in box(), box())
-    go("chieefu nay em banaj"); check("gõ Telex", box() == "Chiều nay em bận", box()); go("<nj roofi"); check("xoá lùi rồi gõ tiếp", box() == "Chiều nay em bận rồi", box()); go(",mai ddwowcj khoong anh  "); check("gõ cả câu", box().startswith("Chiều nay em bận rồi,mai được không anh."), box()); shot("ban-phim-go")
+    go("chieefu nay em banaj"); check("gõ Telex", box() == "Chiều nay em bận", box()); go("<n roofi"); check("xoá lùi rồi gõ tiếp", box() == "Chiều nay em bận rồi", box()); go(",mai ddwowcj khoong anh  "); check("gõ cả câu", box().startswith("Chiều nay em bận rồi,mai được không anh."), box()); shot("ban-phim-go")
     tap("Dịch sang Anh"); check("câu trong ô đổi sang Anh", wait(lambda: "tomorrow" in box().lower(), 30), box()); wait(lambda: has("Người nhận sẽ hiểu"), 20); shot("ban-phim-xong")
     tap("Hoàn tác"); check("hoàn tác", wait(lambda: "bận" in box(), 5), box())
     tap("Số và ký hiệu"); shot("ban-phim-so"); go("15"); check("gõ số", box().rstrip().endswith("15"), box()); tap("Biểu tượng"); shot("ban-phim-bieu-tuong"); tap("Số và ký hiệu"); tap("Chữ cái")

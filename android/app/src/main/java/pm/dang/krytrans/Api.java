@@ -123,6 +123,8 @@ final class Api {
 
     static String send(Context ctx, Job job, String model, String system, String user, JSONObject schema, Live live) throws Exception {
         String key = key(ctx);
+        // Kết nối cũ còn giữ sẽ treo tới 30 giây khi vừa rớt mạng, nên kiểm trước.
+        if (ctx.getSystemService(android.net.ConnectivityManager.class).getActiveNetwork() == null) throw new Oops("Không kết nối được mạng.");
         JSONObject out = new JSONObject().put("effort", "low");
         if (schema != null) out.put("format", new JSONObject().put("type", "json_schema").put("schema", schema));
         JSONObject body = new JSONObject().put("model", model).put("max_tokens", 16000).put("stream", true).put("output_config", out)

@@ -45,6 +45,8 @@ final class Keys extends LinearLayout {
     private TextView key(String s, String say, boolean alt, int act, Runnable r) {
         TextView t = new TextView(u.c); t.setText(s); t.setContentDescription(say); t.setGravity(Gravity.CENTER); t.setSingleLine(); t.setTextColor(u.text); t.setIncludeFontPadding(false);
         t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, s.length() > 2 && !s.startsWith("❤") && !s.startsWith("☀") ? 14 : page == 2 ? 24 : 21); if (alt) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        int ic = switch (s) { case "⇧" -> caps ? R.drawable.k_caps : R.drawable.k_shift; case "⌫" -> R.drawable.k_del; case "⏎" -> R.drawable.k_enter; case "⌨" -> R.drawable.k_globe; case "☺" -> R.drawable.k_emo; default -> 0; };
+        if (ic != 0) { t.setText(""); android.graphics.drawable.Drawable x = u.c.getDrawable(ic); if (x != null) { x.setTint(s.equals("⇧") && !up && !caps ? u.dim : u.text); t.setForeground(x); t.setForegroundGravity(Gravity.CENTER); } }
         StateListDrawable g = new StateListDrawable(); int[] m = {u.dp(3), u.dp(4)}; int off = alt ? u.soft : u.card;
         g.addState(new int[]{android.R.attr.state_pressed}, new InsetDrawable(u.box(u.dark ? 0xFF4A5E78 : 0xFFC9D3DD, 8), m[0], m[1], m[0], m[1])); g.addState(new int[0], new InsetDrawable(u.box(off, 8), m[0], m[1], m[0], m[1])); t.setBackground(g);
         t.setOnClickListener(v -> r.run());
