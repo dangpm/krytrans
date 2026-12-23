@@ -67,7 +67,7 @@ struct ChatView: View {
                 else if let t = own ?? c.vi[r.text] { Text(t).font(.vi(15)).lineSpacing(2.5) }
                 else { Working().frame(width: 120).padding(.vertical, 6) }
                 if c.vi[r.text] != r.text {
-                    Text(r.text).font(.en(13)).foregroundStyle(own == nil ? Ink.dim : Ink.onAccentDim).lineLimit(open ? nil : 2)
+                    Text(r.text).font(.en(13)).lineSpacing(1.5).foregroundStyle(own == nil ? Ink.dim : Ink.onAccentDim)
                 }
             }
             .foregroundStyle(own == nil ? Ink.text : Ink.onAccent)

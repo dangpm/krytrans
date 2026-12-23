@@ -6,7 +6,9 @@ Nhắn tiếng Việt, người kia đọc tiếng Anh. App nhỏ trên thanh me
 
 **Trang giới thiệu và tải về:** https://tool.dang.pm/krytrans/
 
-*A small macOS menu bar app that translates Vietnamese and English in place, in any app, using your own Claude API key. The interface is in Vietnamese.*
+App dịch tiếng Anh cho Mac, hợp với ai hay nhắn tin công việc bằng tiếng Anh trên WeChat.
+
+**English:** KryTrans is a free, open source Vietnamese ↔ English translator for macOS. It lives in the menu bar and translates in place: the message you are typing, any selected text, or a whole WeChat conversation in a side panel. It uses your own Claude API key and never sends messages for you. The interface is in Vietnamese.
 
 | Phím tắt | Việc |
 |---|---|

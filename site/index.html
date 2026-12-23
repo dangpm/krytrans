@@ -3,32 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KryTrans · Nhắn tiếng Việt, người kia đọc tiếng Anh</title>
-<meta name="description" content="App nhỏ trên thanh menu của Mac, dịch Anh Việt ngay trong ô chat bằng một phím tắt. Miễn phí, mã nguồn mở, dùng API key Claude của bạn.">
+<title>App dịch Anh Việt cho Mac, ngay trong ô chat WeChat | KryTrans</title>
+<meta name="description" content="KryTrans dịch tin nhắn tiếng Anh sang tiếng Việt và ngược lại ngay trong ô chat trên máy Mac. Hợp với WeChat, bấm một phím tắt. Miễn phí, mã nguồn mở.">
 <link rel="canonical" href="https://tool.dang.pm/krytrans/">
-<meta property="og:type" content="website"><meta property="og:url" content="https://tool.dang.pm/krytrans/">
-<meta property="og:title" content="KryTrans"><meta property="og:description" content="Nhắn tiếng Việt, người kia đọc tiếng Anh. App dịch ngay trong ô chat cho Mac.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="KryTrans"><meta property="og:url" content="https://tool.dang.pm/krytrans/">
+<meta property="og:title" content="KryTrans: app dịch Anh Việt ngay trong ô chat trên Mac"><meta property="og:description" content="Nhắn tiếng Việt, người kia đọc tiếng Anh. App dịch ngay trong ô chat cho Mac.">
 <meta property="og:image" content="https://tool.dang.pm/krytrans/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#172B45">
 <link rel="icon" href="img/icon-64.png" type="image/png"><link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/fraunces-400-normal-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","@id":"https://tool.dang.pm/krytrans/#app","name":"KryTrans","url":"https://tool.dang.pm/krytrans/","description":"KryTrans dịch tin nhắn tiếng Anh sang tiếng Việt và ngược lại ngay trong ô chat trên máy Mac. Hợp với WeChat, bấm một phím tắt. Miễn phí, mã nguồn mở.","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 15 trở lên","softwareVersion":"0.2.1","datePublished":"2026-12-23","dateModified":"2026-12-23","inLanguage":"vi","isAccessibleForFree":true,"license":"https://github.com/dangpm/krytrans/blob/main/LICENSE","downloadUrl":"https://tool.dang.pm/krytrans/KryTrans-0.2.1.dmg","image":"https://tool.dang.pm/krytrans/img/icon-512.png","screenshot":"https://tool.dang.pm/krytrans/img/app-chat.webp","sameAs":"https://github.com/dangpm/krytrans","featureList":["Dịch tin nhắn WeChat ngay cạnh cửa sổ chat","Đổi câu tiếng Việt đang gõ sang tiếng Anh","Dịch chữ đang bôi đen","Nhớ góp ý cho lần dịch sau","Sổ từ tiếng Anh có lịch ôn"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"dang.pm","url":"https://dang.pm"}},{"@type":"FAQPage","@id":"https://tool.dang.pm/krytrans/#hoi-dap","inLanguage":"vi","mainEntity":[{"@type":"Question","name":"Làm sao dịch tin nhắn WeChat sang tiếng Việt trên máy Mac?","acceptedAnswer":{"@type":"Answer","text":"Mở cuộc chat trong WeChat rồi bấm Option C. Khung KryTrans hiện bên cạnh, dịch sẵn các tin tiếng Anh đang thấy trên màn hình. Muốn trả lời, bạn gõ tiếng Việt vào khung và bấm Enter, câu tiếng Anh sẽ nằm trong ô WeChat chờ bạn gửi."}},{"@type":"Question","name":"Dùng với Zalo, Telegram, Slack hay mail được không?","acceptedAnswer":{"@type":"Answer","text":"Option E và Option D được làm cho mọi ô nhập và mọi đoạn chữ bôi đen được, nên không giới hạn ở WeChat. Hiện mới thử kỹ trên WeChat và TextEdit. Khung chat Option C thì chỉ dành cho WeChat."}},{"@type":"Question","name":"Khác gì Google Dịch hay ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"Bạn không phải chép qua chép lại giữa hai cửa sổ. App xem cả vài câu gần đó để hiểu ngữ cảnh, nhớ góp ý của bạn cho lần sau, và cho biết người nhận sẽ hiểu câu tiếng Anh ra sao. Đổi lại, bạn cần có API key Claude."}},{"@type":"Question","name":"KryTrans có miễn phí không?","acceptedAnswer":{"@type":"Answer","text":"App miễn phí và mã nguồn mở. Phần dịch dùng Claude, bạn trả trực tiếp cho Anthropic theo lượng dùng."}},{"@type":"Question","name":"Có dịch tiếng Trung không?","acceptedAnswer":{"@type":"Answer","text":"Chưa. KryTrans hiện chỉ dịch giữa tiếng Anh và tiếng Việt."}},{"@type":"Question","name":"Có bản cho Windows hay iPhone không?","acceptedAnswer":{"@type":"Answer","text":"Chưa. App chỉ chạy trên máy Mac dùng macOS 15 trở lên."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Tới nội dung</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="#main"><img src="img/icon-64.png" width="32" height="32" alt="">KryTrans</a>
-  <nav aria-label="Chính"><a href="#cach-dung">Cách dùng</a><a href="#rieng-tu">Riêng tư</a><a href="https://github.com/dangpm/krytrans">GitHub</a></nav>
-  <a class="btn light small" href="KryTrans-0.2.0.dmg" download>Tải về</a>
+  <nav aria-label="Chính"><a href="#cach-dung">Cách dùng</a><a href="#rieng-tu">Riêng tư</a><a href="#hoi-dap">Hỏi đáp</a><a href="https://github.com/dangpm/krytrans">GitHub</a></nav>
+  <a class="btn light small" href="KryTrans-0.2.1.dmg" download>Tải về</a>
 </div></header>
 
 <main id="main">
 <section class="hero"><div class="wrap">
   <div class="say">
     <h1>Nhắn tiếng&nbsp;Việt, <br>người&nbsp;kia&nbsp;đọc <br>tiếng&nbsp;Anh.</h1>
-    <p class="lede">KryTrans dịch ngay trong ô chat trên máy Mac. Bạn gõ như thường ngày, bấm một phím, câu đổi thành tiếng&nbsp;Anh.</p>
-    <div class="acts"><a class="btn light" href="KryTrans-0.2.0.dmg" download>Tải cho Mac</a><a class="btn line" href="https://github.com/dangpm/krytrans">Xem mã nguồn</a></div>
-    <p class="fine">Bản 0.2.0 thử nghiệm · macOS 15 trở lên · Miễn phí, cần API key Claude của&nbsp;bạn</p>
+    <p class="lede">KryTrans là app dịch Anh Việt cho máy Mac, dịch ngay trong ô chat. Bạn gõ tiếng Việt như thường ngày, bấm một phím, câu đổi thành tiếng&nbsp;Anh.</p>
+    <div class="acts"><a class="btn light" href="KryTrans-0.2.1.dmg" download>Tải cho Mac</a><a class="btn line" href="https://github.com/dangpm/krytrans">Xem mã nguồn</a></div>
+    <p class="fine">Bản 0.2.1 thử nghiệm · macOS 15 trở lên · Miễn phí, cần API key Claude của&nbsp;bạn</p>
   </div>
   <div class="demo" id="demo" role="img" aria-label="Minh hoạ: câu tiếng Việt trong ô chat đổi thành tiếng Anh sau khi bấm Option E">
     <div class="msg"><p lang="en">Can you sort out someone to be on site around 2pm to sign for it?</p><p class="vi">Bạn sắp xếp được ai có mặt tại chỗ tầm 2 giờ chiều để ký nhận không?</p></div>
@@ -78,12 +81,24 @@
   </dl>
 </div></section>
 
+<section class="faq" id="hoi-dap"><div class="wrap">
+  <h2>Hỏi đáp</h2>
+  <div class="qa">
+    <div><h3>Làm sao dịch tin nhắn WeChat sang tiếng Việt trên máy Mac?</h3><p>Mở cuộc chat trong WeChat rồi bấm Option C. Khung KryTrans hiện bên cạnh, dịch sẵn các tin tiếng Anh đang thấy trên màn hình. Muốn trả lời, bạn gõ tiếng Việt vào khung và bấm Enter, câu tiếng Anh sẽ nằm trong ô WeChat chờ bạn gửi.</p></div>
+    <div><h3>Dùng với Zalo, Telegram, Slack hay mail được không?</h3><p>Option E và Option D được làm cho mọi ô nhập và mọi đoạn chữ bôi đen được, nên không giới hạn ở WeChat. Hiện mới thử kỹ trên WeChat và TextEdit. Khung chat Option C thì chỉ dành cho WeChat.</p></div>
+    <div><h3>Khác gì Google Dịch hay ChatGPT?</h3><p>Bạn không phải chép qua chép lại giữa hai cửa sổ. App xem cả vài câu gần đó để hiểu ngữ cảnh, nhớ góp ý của bạn cho lần sau, và cho biết người nhận sẽ hiểu câu tiếng Anh ra sao. Đổi lại, bạn cần có API key Claude.</p></div>
+    <div><h3>KryTrans có miễn phí không?</h3><p>App miễn phí và mã nguồn mở. Phần dịch dùng Claude, bạn trả trực tiếp cho Anthropic theo lượng dùng.</p></div>
+    <div><h3>Có dịch tiếng Trung không?</h3><p>Chưa. KryTrans hiện chỉ dịch giữa tiếng Anh và tiếng Việt.</p></div>
+    <div><h3>Có bản cho Windows hay iPhone không?</h3><p>Chưa. App chỉ chạy trên máy Mac dùng macOS 15 trở lên.</p></div>
+  </div>
+</div></section>
+
 <section class="get" id="cai-dat"><div class="wrap">
   <div><h2>Cài trong khoảng năm&nbsp;phút</h2>
     <p>KryTrans chưa đăng ký xác minh với Apple, nên lần mở đầu tiên máy sẽ chặn. Đó là điều bình thường với bản này. Nếu bạn ngại, hãy đọc mã nguồn và tự&nbsp;build.</p>
-    <a class="btn light" href="KryTrans-0.2.0.dmg" download>Tải KryTrans 0.2.0</a>
+    <a class="btn light" href="KryTrans-0.2.1.dmg" download>Tải KryTrans 0.2.1</a>
     <p class="fine">3,7 MB · Apple Silicon và Intel (bản Intel chưa thử trên máy thật)</p>
-    <details><summary>Mã kiểm tra SHA-256</summary><code>3a245e8501b9a1b0507d5ed712b4ece20899c2080d497070d72b8c752837cc18</code></details></div>
+    <details><summary>Mã kiểm tra SHA-256</summary><code>5309c6f0467f8cfec7324efb17e1b3dd05f62758a01af339be6cecdcdb2c90d9</code></details></div>
   <ol>
     <li><h3>Kéo vào Applications</h3><p>Mở file vừa tải, kéo KryTrans vào thư mục Applications rồi mở app.</p></li>
     <li><h3>Cho phép mở</h3><p>Khi máy báo không xác minh được, bấm Done. Vào Cài đặt hệ thống, Quyền riêng tư & Bảo mật, kéo xuống và bấm “Vẫn mở”.</p></li>

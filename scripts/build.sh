@@ -20,8 +20,8 @@ cat > "$A/Contents/Info.plist" <<'P'
 <key>CFBundleDisplayName</key><string>KryTrans</string>
 <key>CFBundleExecutable</key><string>KryTrans</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2.0</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>0.2.1</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleIconFile</key><string>AppIcon</string>
