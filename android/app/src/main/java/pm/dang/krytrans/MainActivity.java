@@ -32,7 +32,8 @@ public final class MainActivity extends Activity {
         open(tab); BubbleService.apply(this);
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
-    @Override protected void onResume() { super.onResume(); if (tab == 2) open(2); }
+    @Override protected void onResume() { super.onResume(); BubbleService.inApp(true); if (tab == 2) open(2); }
+    @Override protected void onPause() { super.onPause(); BubbleService.inApp(false); }
     @Override protected void onDestroy() { pane.stop(); if (job != null) job.cancel(); super.onDestroy(); }
 
     private void open(int k) {

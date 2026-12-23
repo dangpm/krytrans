@@ -35,7 +35,7 @@ final class Pane extends LinearLayout {
 
         result = u.cardBox(14); out = u.label("", 20, u.text); out.setTextIsSelectable(true); back = u.label("", 15, u.dim); result.addView(out); result.addView(back);
         LinearLayout a = u.row(8); copy = u.button("Chép", true, this::doCopy); swap = u.button("Thay vào ô", true, () -> { if (into != null) into.put(got); }); reply = u.button("Trả lời", false, this::answer);
-        a.addView(swap, Ui.grow()); a.addView(copy, Ui.grow()); a.addView(reply, Ui.grow()); result.addView(a, Ui.wide());
+        a.addView(swap, Ui.grow()); a.addView(reply, Ui.grow()); a.addView(copy, Ui.grow()); result.addView(a, Ui.wide());
         LinearLayout b = u.row(8); b.addView(u.button("Góp ý", false, this::feedback), Ui.grow()); b.addView(u.button("Học từ", false, this::words), Ui.grow()); b.addView(u.button("Nghe", false, this::speak), Ui.grow()); result.addView(b, Ui.wide());
         extra = u.col(12); result.addView(extra, Ui.wide()); l.addView(result, Ui.wide()); Ui.show(result, false); Ui.show(extra, false);
     }
@@ -76,7 +76,7 @@ final class Pane extends LinearLayout {
         });
     }
     private void ready() { go.setEnabled(true); go.setAlpha(1); }
-    private void show(boolean done) { Ui.show(result, true); for (int i = 2; i < 4; i++) Ui.show(result.getChildAt(i), done); Ui.show(swap, into != null); Ui.show(copy, true); u.look(copy, into == null); Ui.show(reply, !toEn && into == null); }
+    private void show(boolean done) { Ui.show(result, true); for (int i = 2; i < 4; i++) Ui.show(result.getChildAt(i), done); Ui.show(swap, into != null); Ui.show(copy, true); boolean ans = !toEn && into == null; u.look(copy, into == null && !ans); u.look(reply, ans); Ui.show(reply, ans); }
     private void check(String en) {
         back.setText("Đang dịch ngược để bạn kiểm…"); Ui.show(back, true); Context c = getContext().getApplicationContext();
         side = Api.go(j -> Tr.back(c, j, en), new Api.Done<>() { public void ok(String v) { back.setText("Người nhận sẽ hiểu: " + v); } public void fail(String m) { back.setText("Chưa dịch ngược được. " + m); } });

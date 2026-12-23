@@ -18,7 +18,7 @@ final class Tr {
         + "Into English: write what a fluent native speaker would actually type in a work chat. Resolve Vietnamese pronouns (anh, em, chị, mình) into natural I/you. "
         + "If the text is already English, fix it into natural English with the same meaning. "
         + "Into Vietnamese: natural everyday Vietnamese; explain an idiom through its meaning, not word by word.\n\n"
-        + "Never add, drop or soften facts, prices, dates, times or commitments. Keep names, numbers, links, emoji and line breaks. "
+        + "Never add, drop or soften facts, prices, dates, times or commitments. Keep names, numbers, links, emoji and line breaks. Never add an emoji the message does not have. "
         + "Output only the translation, with no quotes, labels or notes.";
 
     /** Có dấu thì chắc là tiếng Việt. Không dấu thì hỏi bộ nhận ngôn ngữ của máy (chỉ gọi ở luồng nền). */

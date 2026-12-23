@@ -63,6 +63,8 @@ def bong_bong():
     x = next((y for y in nodes() if y.get("class") == "android.widget.EditText" and "Tuesday" in (y.get("text") or "")), None); check("mở được app nhắn tin", x is not None)
     if x is not None: a, b = mid(x); sh("input", "tap", str(a), str(b)); time.sleep(1); sh("input", "keycombination", "113", "29"); time.sleep(.5); sh("input", "keycombination", "113", "31"); time.sleep(1); sh("input", "keyevent", "4"); time.sleep(1)
     shot("co-bong-bong"); tap("Dịch câu vừa chép"); check("bong bóng tự dịch câu vừa chép", wait(lambda: has("Trả lời"), 30), str([x for x in texts() if "thứ" in x.lower()])); shot("bong-bong-mo")
+    tap("Trả lời"); check("bấm Trả lời thì bàn phím hiện", wait(lambda: "mInputShown=true" in sh("dumpsys", "input_method"), 6)); shot("tra-loi")
+    sh("input", "text", "sang%sthu%sba%sem%sban,%schieu%sduoc%skhong%sanh"); time.sleep(1); tap("Dịch", cls="android.widget.Button"); check("trả lời không dấu vẫn sang Anh", wait(lambda: has("Người nhận sẽ hiểu:"), 35), str([x for x in texts() if "afternoon" in x])); shot("tra-loi-xong")
     tap("Đóng"); check("đóng rồi bong bóng hiện lại", wait(lambda: has("Dịch câu vừa chép"), 5))
 def ban_phim():
     I = P + "/.Ime"; sh("ime", "enable", I); check("bàn phím bật được", I in sh("ime", "list", "-s"))
@@ -74,11 +76,12 @@ def ban_phim():
     check("câu trong ô đổi sang Anh", wait(lambda: f() is not None, 30), str(f())); wait(lambda: has("Người nhận sẽ hiểu"), 20); shot("ban-phim-xong")
     tap("Hoàn tác"); check("hoàn tác", wait(lambda: any("1.250" in (y.get("text") or "") for y in nodes() if y.get("class") == "android.widget.EditText"), 5))
 def so_tu():
-    sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(1); tap("Học từ"); shot("so-tu"); tap("Xem nghĩa"); shot("nghia"); tap("Nhớ"); check("ôn xong một từ", wait(lambda: has("ôn xong") or has("Xem nghĩa"), 5))
+    sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(1); tap("Học từ"); shot("so-tu"); tap("Xem nghĩa"); shot("nghia"); tap("Nhớ"); check("bong bóng không che app", not has("Dịch câu vừa chép")); check("ôn xong một từ", wait(lambda: has("ôn xong") or has("Xem nghĩa"), 5))
 def toi_va_chu_to():
     sh("cmd", "uimode", "night", "yes"); sh("settings", "put", "system", "font_scale", "1.3"); time.sleep(2); sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(2); tap("Cài đặt"); shot("toi-cai-dat"); tap("Dịch"); shot("toi-dich")
     sh("svc", "wifi", "disable"); sh("svc", "data", "disable"); time.sleep(3); sh("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain", "-n", P + "/.SheetActivity", "--es", "android.intent.extra.TEXT", q("chào chị")); check("mất mạng thì báo", wait(lambda: has("Không kết nối được mạng"), 25))
 
+if not os.environ.get("TEAM_CODE"): print("BỎ QUA: chưa có secret ANDROID_TEST_CODE (mã team để thử)"); sys.exit(0)
 print(subprocess.run(["adb", "install", sys.argv[1]], capture_output=True, text=True).stdout); sh("logcat", "-c")
 for f in (nhap_ma, dich, boi_den, bong_bong, ban_phim, so_tu, toi_va_chu_to): step(f)
 crash = sh("logcat", "-d", "-b", "crash"); check("không văng app", P not in crash, crash[-2500:] if P in crash else "")
