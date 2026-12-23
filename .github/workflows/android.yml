@@ -17,7 +17,7 @@ jobs:
         run: |
           printf %s "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks.p12"
           export KS_FILE="$RUNNER_TEMP/ks.p12"
-          cd android && gradle --no-daemon -q lintRelease assembleRelease
+          cd android && gradle --no-daemon -q lintRelease assembleRelease || { cat app/build/intermediates/lint_intermediate_text_report/release/*/*.txt; exit 1; }
           rm "$KS_FILE"
           cp app/build/outputs/apk/release/app-release.apk KryTrans.apk
           B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $B/apksigner verify --print-certs -v KryTrans.apk | head -12; ls -l KryTrans.apk

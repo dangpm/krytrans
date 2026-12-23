@@ -17,7 +17,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.json.JSONObject;
 
@@ -128,7 +127,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int q, int r, Intent d) {
         super.onActivityResult(q, r, d); if (q != 7 || r != RESULT_OK || d == null || d.getData() == null) return;
-        try (InputStream s = getContentResolver().openInputStream(d.getData())) { packNote = "Đã nạp " + mem.importTeam(new String(s.readNBytes(1_000_000), StandardCharsets.UTF_8)) + " mục mới."; }
+        try (InputStream s = getContentResolver().openInputStream(d.getData())) { packNote = "Đã nạp " + mem.importTeam(Api.read(s, 1_000_000)) + " mục mới."; }
         catch (Exception e) { packNote = "File này không phải bộ từ của KryTrans."; }
         open(2);
     }

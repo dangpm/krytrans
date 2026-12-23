@@ -95,7 +95,12 @@ final class Api {
     }
     private static String all(InputStream s) throws IOException {
         if (s == null) return "";
-        try (s) { return new String(s.readNBytes(100_000), StandardCharsets.UTF_8); }
+        try (s) { return read(s, 100_000); }
+    }
+    static String read(InputStream s, int max) throws IOException {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+        while (o.size() < max && (n = s.read(b)) > 0) o.write(b, 0, n);
+        return new String(o.toByteArray(), StandardCharsets.UTF_8);
     }
     private static Oops explain(int code, String raw, boolean team) {
         if (team) {
