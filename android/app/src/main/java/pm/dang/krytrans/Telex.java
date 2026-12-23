@@ -53,23 +53,23 @@ final class Telex {
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i), k = Character.toLowerCase(c); boolean undo = false;
             if (!lock) {
-                int t = KEYS.indexOf(k) + 1;
-                if (t > 0 && tonePos(w) >= 0) { if (tone == t) { tone = 0; undo = true; } else if (ok(w, t)) { tone = t; continue; } }
+                int t = KEYS.indexOf(k) + 1; boolean live = ok(w, tone);   // từ đã hỏng (tiếng Anh) thì không gỡ dấu nữa
+                if (t > 0 && tonePos(w) >= 0) { if (live && tone == t) { tone = 0; undo = true; } else if (ok(w, t)) { tone = t; continue; } }
                 else if (k == 'z' && tone > 0) { tone = 0; continue; }
                 else if (k == 'a' || k == 'e' || k == 'o') {
                     char h = k == 'a' ? 'â' : k == 'e' ? 'ê' : 'ô'; boolean done = false;
                     for (int p = w.length() - 1; p >= 0 && !undo; p--) {
-                        if (w.charAt(p) == h) { w.setCharAt(p, k); undo = true; }
+                        if (live && w.charAt(p) == h) { w.setCharAt(p, k); undo = true; }
                         else if (w.charAt(p) == k) { w.setCharAt(p, h); if (ok(w, tone)) { done = true; break; } w.setCharAt(p, k); }
                     }
                     if (done) continue;
                 } else if (k == 'w') {
                     if (horn(w, tone)) continue;
                     boolean had = false; for (int p = 0; p < w.length(); p++) if ("ăơư".indexOf(w.charAt(p)) >= 0) had = true;
-                    if (had && ok(w, tone)) { if (wu && w.charAt(w.length() - 1) == 'ư') { int p = w.indexOf("ư"); w.setCharAt(p, 'w'); lock = true; continue; } for (int p = 0; p < w.length(); p++) if ("ăơư".indexOf(w.charAt(p)) >= 0) w.setCharAt(p, base(w.charAt(p))); undo = true; }
+                    if (had && live) { if (wu && w.charAt(w.length() - 1) == 'ư') { int p = w.indexOf("ư"); w.setCharAt(p, 'w'); lock = true; continue; } for (int p = 0; p < w.length(); p++) if ("ăơư".indexOf(w.charAt(p)) >= 0) w.setCharAt(p, base(w.charAt(p))); undo = true; }
                     else if (tonePos(w) < 0) { w.append('ư'); if (ok(w, tone)) { caps.append(c == k ? '0' : '1'); wu = true; continue; } w.setLength(w.length() - 1); }
                 } else if (k == 'd' && w.length() > 0) {
-                    if (w.charAt(0) == 'đ') { w.setCharAt(0, 'd'); undo = true; }
+                    if (live && w.charAt(0) == 'đ') { w.setCharAt(0, 'd'); undo = true; }
                     else if (w.charAt(0) == 'd') { w.setCharAt(0, 'đ'); if (ok(w, tone)) continue; w.setCharAt(0, 'd'); }
                 }
             }

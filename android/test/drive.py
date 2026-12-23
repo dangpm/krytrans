@@ -68,13 +68,30 @@ def bong_bong():
     tap("Đóng"); check("đóng rồi bong bóng hiện lại", wait(lambda: has("Dịch câu vừa chép"), 5))
 def ban_phim():
     I = P + "/.Ime"; sh("ime", "enable", I); check("bàn phím bật được", I in sh("ime", "list", "-s"))
-    sh("am", "force-stop", "com.google.android.apps.messaging"); sh("am", "start", "-W", "-a", "android.intent.action.SENDTO", "-d", "sms:5550100", "--es", "sms_body", q("mai em gửi hoá đơn cho chị nha, tổng 1.250 đô")); time.sleep(5)
-    x = next((y for y in nodes() if y.get("class") == "android.widget.EditText" and "1.250" in (y.get("text") or "")), None); check("ô có câu Việt", x is not None)
-    if x is None: return
-    a, b = mid(x); sh("input", "tap", str(a), str(b)); time.sleep(1); sh("ime", "set", I); time.sleep(1); shot("ban-phim-dang-dich")
-    f = lambda: next((y.get("text") for y in nodes() if y.get("class") == "android.widget.EditText" and "1,250" in (y.get("text") or "")), None)
-    check("câu trong ô đổi sang Anh", wait(lambda: f() is not None, 30), str(f())); wait(lambda: has("Người nhận sẽ hiểu"), 20); shot("ban-phim-xong")
-    tap("Hoàn tác"); check("hoàn tác", wait(lambda: any("1.250" in (y.get("text") or "") for y in nodes() if y.get("class") == "android.widget.EditText"), 5))
+    def box(): return next((y.get("text") or "" for y in nodes() if y.get("class") == "android.widget.EditText"), "")
+    def go(s):
+        pos = {}
+        for y in nodes():
+            d = (y.get("content-desc") or "").lower()
+            if len(d) == 1 or d in ("dấu cách", "xoá"): pos[d] = mid(y)
+        pos[" "] = pos["dấu cách"]; pos["<"] = pos["xoá"]
+        sh(";".join("input tap %d %d" % pos[c] for c in s), t=120); time.sleep(1)
+    def mo(body=""):
+        sh("am", "force-stop", "com.google.android.apps.messaging"); a = ["am", "start", "-W", "-a", "android.intent.action.SENDTO", "-d", "sms:5550100"] + (["--es", "sms_body", q(body)] if body else []); sh(*a); time.sleep(5)
+        a, b = mid(next(y for y in nodes() if y.get("class") == "android.widget.EditText")); sh("input", "tap", str(a), str(b)); time.sleep(2)
+    sh("ime", "set", I); time.sleep(1)
+    # copy tin tiếng Anh, rồi mở ô chat: bàn phím phải tự hiện tiếng Việt
+    mo("Are you free to join a quick call this afternoon?"); sh("input", "keycombination", "113", "29"); time.sleep(.5); sh("input", "keycombination", "113", "31")
+    check("copy là bàn phím tự đọc tin", wait(lambda: has("Tin vừa copy:"), 25), str([x for x in texts() if "chiều" in x])); shot("ban-phim-doc-tin")
+    sh("input", "keyevent", "67"); time.sleep(1); check("ô đã trống", "free" not in box(), box())
+    go("chieefu nay em banaj"); check("gõ Telex", box() == "Chiều nay em bận", box()); go("<nj roofi"); check("xoá lùi rồi gõ tiếp", box() == "Chiều nay em bận rồi", box()); go(",mai ddwowcj khoong anh  "); check("gõ cả câu", box().startswith("Chiều nay em bận rồi,mai được không anh."), box()); shot("ban-phim-go")
+    tap("Dịch sang Anh"); check("câu trong ô đổi sang Anh", wait(lambda: "tomorrow" in box().lower(), 30), box()); wait(lambda: has("Người nhận sẽ hiểu"), 20); shot("ban-phim-xong")
+    tap("Hoàn tác"); check("hoàn tác", wait(lambda: "bận" in box(), 5), box())
+    tap("Số và ký hiệu"); shot("ban-phim-so"); go("15"); check("gõ số", box().rstrip().endswith("15"), box()); tap("Biểu tượng"); shot("ban-phim-bieu-tuong"); tap("Số và ký hiệu"); tap("Chữ cái")
+    tap("Đang gõ tiếng Việt"); go(" text"); check("chế độ tiếng Anh", box().endswith("text") , box()); tap("Đang gõ tiếng Anh")
+    sh("cmd", "uimode", "night", "yes"); time.sleep(3); mo("chào chị"); shot("ban-phim-toi"); sh("cmd", "uimode", "night", "no"); time.sleep(2)
+    # ô mật khẩu: không có nút dịch
+    sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(2); tap("Cài đặt"); a, b = mid(find("Ô nhập mã") if find("Ô nhập mã") is not None else next(y for y in nodes() if y.get("class") == "android.widget.EditText")); sh("input", "tap", str(a), str(b)); time.sleep(2); check("ô mật khẩu không có nút dịch", not has("Dịch sang Anh") and has("Dấu cách")); shot("ban-phim-mat-khau"); sh("input", "keyevent", "4")
 def so_tu():
     sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(1); tap("Học từ"); shot("so-tu"); tap("Xem nghĩa"); shot("nghia"); tap("Nhớ"); check("bong bóng không che app", not has("Dịch câu vừa chép")); check("ôn xong một từ", wait(lambda: has("ôn xong") or has("Xem nghĩa"), 5))
 def toi_va_chu_to():
