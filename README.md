@@ -1,0 +1,55 @@
+<img src="site/img/icon-180.png" width="96" alt="Icon KryTrans">
+
+# KryTrans
+
+Nhắn tiếng Việt, người kia đọc tiếng Anh. App nhỏ trên thanh menu của Mac, dịch Anh Việt ngay trong ô chat.
+
+**Trang giới thiệu và tải về:** https://tool.dang.pm/krytrans/
+
+*A small macOS menu bar app that translates Vietnamese and English in place, in any app, using your own Claude API key. The interface is in Vietnamese.*
+
+| Phím tắt | Việc |
+|---|---|
+| `⌥C` | Mở khung chat cạnh WeChat: dịch sẵn tin đang hiện, gõ tiếng Việt, câu tiếng Anh vào ô WeChat |
+| `⌥E` | Đổi câu đang gõ sang tiếng Anh, trong mọi app |
+| `⌥D` | Dịch chữ đang bôi đen, trong mọi app |
+
+Ngoài ra có sổ từ ôn theo lịch giãn cách, góp ý bằng tiếng Việt để lần sau dịch đúng hơn, và file bộ từ chung cho team. App không bao giờ tự gửi tin.
+
+## Cần có
+
+- macOS 15 trở lên. Bản tải về chạy cho cả Apple Silicon và Intel; bản Intel chưa được thử trên máy thật.
+- [API key Claude](https://platform.claude.com). Bạn trả tiền trực tiếp cho Anthropic theo lượng dùng.
+
+## Cài
+
+1. Tải `.dmg` ở [Releases](https://github.com/dangpm/krytrans/releases), kéo KryTrans vào Applications rồi mở.
+2. App chưa được Apple xác minh nên lần đầu máy sẽ chặn. Vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật, bấm "Vẫn mở". Nếu ngại, hãy tự build theo phần dưới.
+3. Dán API key, bật quyền Trợ năng.
+
+## Riêng tư
+
+- Câu cần dịch, vài câu gần đó và quy tắc liên quan được gửi thẳng từ máy bạn tới Anthropic.
+- Khi khung chat WeChat đang mở, các tin đang hiện được dịch tự động. Tắt được trong cài đặt.
+- API key nằm trong Keychain. Bộ nhớ, góp ý và sổ từ nằm ở `~/Library/Application Support/KryTrans`.
+- Không có máy chủ riêng, không thu thập số liệu.
+
+## Tự build
+
+Chỉ cần Command Line Tools (`xcode-select --install`), không cần Xcode.
+
+```bash
+./scripts/make-signing-cert.sh   # một lần: chứng chỉ tự ký, để quyền Trợ năng không mất sau mỗi lần build
+./scripts/build.sh --install     # build rồi chép vào ~/Applications
+./scripts/build.sh --team        # bản chạy cả hai loại chip, đóng thành .dmg
+```
+
+Bộ kiểm gọi API thật, tốn một ít tiền: `QT_DATA_DIR=$(mktemp -d) dist/KryTrans.app/Contents/MacOS/KryTrans --selftest`
+
+`scripts/make-icon.py` vẽ icon (cần numpy và Pillow). Trang giới thiệu nằm trong `site/`.
+
+## Tình trạng
+
+Bản 0.2 đang thử nghiệm. Khung chat đọc WeChat cho Mac qua quyền Trợ năng, nên có thể hỏng khi WeChat đổi giao diện. Gặp lỗi thì [báo ở đây](https://github.com/dangpm/krytrans/issues), nhớ xoá nội dung tin nhắn riêng tư trước khi gửi.
+
+Giấy phép [MIT](LICENSE). Font trong `site/fonts` theo SIL Open Font License. Dự án độc lập, không thuộc Anthropic, WeChat hay OpenAI.

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KryTrans · Nhắn tiếng Việt, người kia đọc tiếng Anh</title>
+<meta name="description" content="App nhỏ trên thanh menu của Mac, dịch Anh Việt ngay trong ô chat bằng một phím tắt. Miễn phí, mã nguồn mở, dùng API key Claude của bạn.">
+<link rel="canonical" href="https://tool.dang.pm/krytrans/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tool.dang.pm/krytrans/">
+<meta property="og:title" content="KryTrans"><meta property="og:description" content="Nhắn tiếng Việt, người kia đọc tiếng Anh. App dịch ngay trong ô chat cho Mac.">
+<meta property="og:image" content="https://tool.dang.pm/krytrans/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#172B45">
+<link rel="icon" href="img/icon-64.png" type="image/png"><link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/fraunces-400-normal-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Tới nội dung</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#main"><img src="img/icon-64.png" width="32" height="32" alt="">KryTrans</a>
+  <nav aria-label="Chính"><a href="#cach-dung">Cách dùng</a><a href="#rieng-tu">Riêng tư</a><a href="https://github.com/dangpm/krytrans">GitHub</a></nav>
+  <a class="btn light small" href="KryTrans-0.2.0.dmg" download>Tải về</a>
+</div></header>
+
+<main id="main">
+<section class="hero"><div class="wrap">
+  <div class="say">
+    <h1>Nhắn tiếng&nbsp;Việt, <br>người&nbsp;kia&nbsp;đọc <br>tiếng&nbsp;Anh.</h1>
+    <p class="lede">KryTrans dịch ngay trong ô chat trên máy Mac. Bạn gõ như thường ngày, bấm một phím, câu đổi thành tiếng&nbsp;Anh.</p>
+    <div class="acts"><a class="btn light" href="KryTrans-0.2.0.dmg" download>Tải cho Mac</a><a class="btn line" href="https://github.com/dangpm/krytrans">Xem mã nguồn</a></div>
+    <p class="fine">Bản 0.2.0 thử nghiệm · macOS 15 trở lên · Miễn phí, cần API key Claude của&nbsp;bạn</p>
+  </div>
+  <div class="demo" id="demo" role="img" aria-label="Minh hoạ: câu tiếng Việt trong ô chat đổi thành tiếng Anh sau khi bấm Option E">
+    <div class="msg"><p lang="en">Can you sort out someone to be on site around 2pm to sign for it?</p><p class="vi">Bạn sắp xếp được ai có mặt tại chỗ tầm 2 giờ chiều để ký nhận không?</p></div>
+    <div class="box"><p id="line" lang="en">Sure, I'll be there at 2. Could you send me the tracking number?</p></div>
+    <div class="keys" aria-hidden="true"><kbd id="k1">⌥</kbd><kbd id="k2">E</kbd><span id="note">Câu đã đổi. Đọc lại rồi tự bấm gửi.</span></div>
+  </div>
+</div></section>
+
+<section class="swap"><div class="wrap">
+  <h2>Bớt năm bước cho mỗi tin nhắn</h2>
+  <div class="two">
+    <div><h3>Trước đây</h3><ol class="old"><li>Copy tin nhắn</li><li>Mở ChatGPT, dán vào</li><li>Đọc bản dịch</li><li>Gõ câu trả lời, nhờ dịch</li><li>Copy câu tiếng Anh</li><li>Quay lại ô chat, dán, gửi</li></ol></div>
+    <div><h3>Với KryTrans</h3><ol class="new"><li>Gõ tiếng Việt trong ô chat, bấm <span class="nw"><kbd>⌥</kbd> <kbd>E</kbd>,</span> đọc lại rồi&nbsp;gửi</li></ol></div>
+  </div>
+</div></section>
+
+<section class="how" id="cach-dung"><div class="wrap">
+  <h2>Ba phím tắt, dùng cả ngày</h2>
+  <article class="lead">
+    <div><p class="combo"><kbd>⌥</kbd><kbd>C</kbd></p><h3>Mở khung chat cạnh WeChat</h3>
+      <p>Tin đang hiện trong cuộc trò chuyện được dịch sẵn. Bạn gõ tiếng Việt và bấm Enter, câu tiếng Anh vào thẳng ô WeChat, kèm dòng cho biết người nhận sẽ hiểu là&nbsp;gì.</p>
+      <p>Gửi hay không vẫn do bạn. App không bao giờ tự bấm&nbsp;gửi.</p></div>
+    <img src="img/app-chat.webp" width="800" height="1280" alt="Khung chat KryTrans với tin nhắn đã dịch và câu trả lời tiếng Anh chờ gửi" loading="lazy">
+  </article>
+  <div class="pair">
+    <article><p class="combo"><kbd>⌥</kbd><kbd>E</kbd></p><h3>Đổi câu đang gõ</h3><p>Dùng ở ô nhập của app nào cũng được: mail, Slack, trình duyệt.</p>
+      <img src="img/app-write.webp" width="960" height="634" alt="Bản dịch Việt sang Anh kèm câu dịch ngược để kiểm nghĩa" loading="lazy"></article>
+    <article><p class="combo"><kbd>⌥</kbd><kbd>D</kbd></p><h3>Đọc chữ đang bôi đen</h3><p>Bôi đen một đoạn tiếng Anh, bản tiếng Việt hiện cạnh con trỏ.</p>
+      <img src="img/app-read.webp" width="960" height="374" alt="Bản dịch Anh sang Việt hiện trong khung nhỏ" loading="lazy"></article>
+  </div>
+</div></section>
+
+<section class="grow"><div class="wrap">
+  <img src="img/app-learn2.webp" width="1120" height="1216" alt="Thẻ ôn từ get back to trong sổ từ" loading="lazy">
+  <div><h2>Càng dùng càng đúng ý&nbsp;bạn</h2>
+    <h3>Góp ý một lần, nhớ lâu dài</h3><p>Câu nào dịch chưa ổn, bạn nói bằng tiếng Việt: “cứng quá”, “với khách này xưng hô thân hơn”. App rút thành quy tắc và áp cho những lần&nbsp;sau.</p>
+    <h3>Học từ chính tin nhắn của&nbsp;mình</h3><p>Lưu cụm từ hay gặp vào sổ. App xếp lịch ôn sau 1, 3, 7, 16 ngày rồi thưa dần, cho tới khi bạn&nbsp;thuộc.</p>
+    <h3>Chia sẻ với cả team</h3><p>Xuất bộ từ và quy tắc ra một file cho đồng nghiệp nạp. Tin nhắn và API key không nằm trong&nbsp;file.</p></div>
+</div></section>
+
+<section class="priv" id="rieng-tu"><div class="wrap">
+  <h2>Tin nhắn của bạn đi đâu</h2>
+  <dl>
+    <div><dt>Gửi tới Claude</dt><dd>Câu cần dịch, kèm vài câu gần đó và quy tắc liên quan, gửi thẳng từ máy bạn tới Anthropic. Khi khung chat WeChat đang mở, các tin đang hiện được dịch tự động. Tắt được trong cài&nbsp;đặt.</dd></div>
+    <div><dt>Ở lại trên máy bạn</dt><dd>API key nằm trong Keychain. Bộ nhớ, góp ý và sổ từ nằm trong một file trên máy. KryTrans không có máy chủ, không thu thập số&nbsp;liệu.</dd></div>
+    <div><dt>Chi phí</dt><dd>App miễn phí. Bạn trả tiền API trực tiếp cho Anthropic theo lượng dùng, tách khỏi gói Claude hay ChatGPT hằng&nbsp;tháng.</dd></div>
+  </dl>
+</div></section>
+
+<section class="get" id="cai-dat"><div class="wrap">
+  <div><h2>Cài trong khoảng năm&nbsp;phút</h2>
+    <p>KryTrans chưa đăng ký xác minh với Apple, nên lần mở đầu tiên máy sẽ chặn. Đó là điều bình thường với bản này. Nếu bạn ngại, hãy đọc mã nguồn và tự&nbsp;build.</p>
+    <a class="btn light" href="KryTrans-0.2.0.dmg" download>Tải KryTrans 0.2.0</a>
+    <p class="fine">3,7 MB · Apple Silicon và Intel (bản Intel chưa thử trên máy thật)</p>
+    <details><summary>Mã kiểm tra SHA-256</summary><code>3a245e8501b9a1b0507d5ed712b4ece20899c2080d497070d72b8c752837cc18</code></details></div>
+  <ol>
+    <li><h3>Kéo vào Applications</h3><p>Mở file vừa tải, kéo KryTrans vào thư mục Applications rồi mở app.</p></li>
+    <li><h3>Cho phép mở</h3><p>Khi máy báo không xác minh được, bấm Done. Vào Cài đặt hệ thống, Quyền riêng tư & Bảo mật, kéo xuống và bấm “Vẫn mở”.</p></li>
+    <li><h3>Dán API key Claude</h3><p>Tạo key tại <a href="https://platform.claude.com">platform.claude.com</a> và nạp một ít tiền vào tài khoản.</p></li>
+    <li><h3>Bật quyền Trợ năng</h3><p>Để app đọc chữ bạn bôi đen và đặt câu dịch vào ô chat.</p></li>
+  </ol>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>KryTrans do <a href="https://dang.pm">~dang.pm</a> làm. Mã nguồn mở theo giấy phép MIT.</p>
+  <p><a href="https://github.com/dangpm/krytrans">GitHub</a> <a href="https://github.com/dangpm/krytrans/issues">Báo lỗi, góp ý</a></p>
+  <p class="fine">Dự án độc lập, không thuộc và không được bảo trợ bởi Anthropic, WeChat hay OpenAI.</p>
+</div></footer>
+<script src="demo.js" defer></script>
+</body>
+</html>
