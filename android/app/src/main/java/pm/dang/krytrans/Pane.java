@@ -47,16 +47,16 @@ final class Pane extends LinearLayout {
     void start(String t) { set(t); run(null, null); }
 
     /** Chỉ tự dịch chữ vừa chép trong 1 phút, có khoảng trắng và không bị app nguồn đánh dấu nhạy cảm (mật khẩu, mã OTP). */
-    boolean fromClipboard() {
-        ClipboardManager m = getContext().getSystemService(ClipboardManager.class); ClipDescription d = m.getPrimaryClipDescription();
-        if (d == null || !(d.hasMimeType("text/plain") || d.hasMimeType("text/html")) || System.currentTimeMillis() - d.getTimestamp() > 60_000) return false;
-        if (d.getExtras() != null && d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE")) return false;
-        if ("KryTrans".contentEquals(d.getLabel() == null ? "" : d.getLabel())) return false;
-        String t = clip(m); if (t.length() < 4 || t.length() > 4000 || !t.contains(" ")) return false;
-        start(t); return true;
+    static String fresh(Context c, long maxAge) {
+        ClipboardManager m = c.getSystemService(ClipboardManager.class); ClipDescription d = m.getPrimaryClipDescription();
+        if (d == null || !(d.hasMimeType("text/plain") || d.hasMimeType("text/html")) || System.currentTimeMillis() - d.getTimestamp() > maxAge) return "";
+        if (d.getExtras() != null && d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE")) return "";
+        if ("KryTrans".contentEquals(d.getLabel() == null ? "" : d.getLabel())) return "";
+        String t = clip(c, m); return t.length() < 4 || t.length() > 4000 || !t.contains(" ") ? "" : t;
     }
-    private String clip(ClipboardManager m) { ClipData d = m.getPrimaryClip(); CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).coerceToText(getContext()); return t == null ? "" : t.toString().trim(); }
-    private void pasteNow() { String t = clip(getContext().getSystemService(ClipboardManager.class)); if (t.isEmpty()) say("Chưa có chữ nào vừa chép.", true); else start(t); }
+    boolean fromClipboard() { String t = fresh(getContext(), 60_000); if (t.isEmpty()) return false; start(t); return true; }
+    static String clip(Context c, ClipboardManager m) { ClipData d = m.getPrimaryClip(); CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).coerceToText(c); return t == null ? "" : t.toString().trim(); }
+    private void pasteNow() { String t = clip(getContext(), getContext().getSystemService(ClipboardManager.class)); if (t.isEmpty()) say("Chưa có chữ nào vừa chép.", true); else start(t); }
 
     private void say(String s, boolean bad) { status.setText(s); status.setTextColor(bad ? u.bad : u.dim); Ui.show(status, !s.isEmpty()); }
     private void hideKeys() { getContext().getSystemService(InputMethodManager.class).hideSoftInputFromWindow(getWindowToken(), 0); }

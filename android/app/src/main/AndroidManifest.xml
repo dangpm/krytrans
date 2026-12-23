@@ -21,7 +21,7 @@
         <service android:name=".Tile" android:exported="true" android:label="KryTrans" android:icon="@drawable/ic_mark" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
-        <service android:name=".Ime" android:exported="true" android:label="KryTrans: dịch câu đang gõ" android:permission="android.permission.BIND_INPUT_METHOD">
+        <service android:name=".Ime" android:exported="true" android:label="KryTrans" android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/ime" />
         </service>

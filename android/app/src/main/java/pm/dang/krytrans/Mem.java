@@ -18,7 +18,7 @@ final class Mem {
     static final int[] DAYS = {1, 3, 7, 16, 35, 90, 180};
     private static Mem one;
     private final SharedPreferences p;
-    String about, style, model; boolean bubble;
+    String about, style, model; boolean bubble, autoRead;
     final JSONArray terms, rules, examples, cards;
     private record Turn(String source, String target, long at) {}
     private final ArrayDeque<Turn> turns = new ArrayDeque<>();   // chỉ nằm trong RAM
@@ -26,12 +26,12 @@ final class Mem {
     static synchronized Mem get(Context c) { if (one == null) one = new Mem(c.getApplicationContext()); return one; }
     private Mem(Context c) {
         p = c.getSharedPreferences("memory", Context.MODE_PRIVATE);
-        about = p.getString("about", ""); style = p.getString("style", STYLE); model = p.getString("model", Api.SONNET); bubble = p.getBoolean("bubble", false);
+        about = p.getString("about", ""); style = p.getString("style", STYLE); model = p.getString("model", Api.SONNET); bubble = p.getBoolean("bubble", false); autoRead = p.getBoolean("autoRead", true);
         terms = arr("terms"); rules = arr("rules"); examples = arr("examples"); cards = arr("cards");
     }
     private JSONArray arr(String k) { try { return new JSONArray(p.getString(k, "[]")); } catch (JSONException e) { return new JSONArray(); } }
     synchronized void save() {
-        p.edit().putString("about", about).putString("style", style).putString("model", model).putBoolean("bubble", bubble)
+        p.edit().putString("about", about).putString("style", style).putString("model", model).putBoolean("bubble", bubble).putBoolean("autoRead", autoRead)
             .putString("terms", terms.toString()).putString("rules", rules.toString()).putString("examples", examples.toString()).putString("cards", cards.toString()).apply();
     }
     static List<JSONObject> list(JSONArray a) { List<JSONObject> l = new ArrayList<>(); for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); if (o != null) l.add(o); } return l; }

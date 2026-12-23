@@ -1,3 +1,3 @@
 <input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="pm.dang.krytrans.MainActivity" android:supportsSwitchingToNextInputMethod="true">
-    <subtype android:label="Dịch Việt sang Anh" android:languageTag="en" android:imeSubtypeMode="keyboard" android:isAuxiliary="false" />
+    <subtype android:label="Tiếng Việt và dịch" android:languageTag="vi" android:imeSubtypeMode="keyboard" android:isAuxiliary="false" />
 </input-method>
