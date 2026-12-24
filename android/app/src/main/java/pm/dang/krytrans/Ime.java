@@ -27,7 +27,9 @@ public final class Ime extends InputMethodService implements Keys.Host {
     private final ClipboardManager.OnPrimaryClipChangedListener heard = () -> { keep(); if (isInputViewShown()) offer(); };
 
     @Override public void onCreate() { super.onCreate(); getSystemService(ClipboardManager.class).addPrimaryClipChangedListener(heard); }
-    @Override public void onDestroy() { getSystemService(ClipboardManager.class).removePrimaryClipChangedListener(heard); stop(); super.onDestroy(); }
+    @Override public void onDestroy() { getSystemService(ClipboardManager.class).removePrimaryClipChangedListener(heard); BubbleService.typing(false); stop(); super.onDestroy(); }
+    @Override public void onWindowShown() { super.onWindowShown(); BubbleService.typing(true); }
+    @Override public void onWindowHidden() { super.onWindowHidden(); BubbleService.typing(false); }
     @Override public boolean onEvaluateFullscreenMode() { return false; }
 
     @Override public View onCreateInputView() {

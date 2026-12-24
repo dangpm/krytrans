@@ -30,9 +30,12 @@ import android.widget.TextView;
 public final class BubbleService extends Service {
     private WindowManager wm; private ImageView dot; private WindowManager.LayoutParams at; private FrameLayout panel; private Pane pane;
 
-    private static BubbleService live; private static boolean inApp;
+    private static BubbleService live; private static boolean inApp, typing;
     /** Ẩn bong bóng khi đang ở trong KryTrans để không che nút. */
-    static void inApp(boolean on) { inApp = on; if (live != null && live.dot != null && live.panel == null) Ui.show(live.dot, !on); }
+    static void inApp(boolean on) { inApp = on; look(); }
+    /** Bàn phím KryTrans đang mở thì đã có đủ nút dịch, bong bóng chỉ che mất nút Gửi. */
+    static void typing(boolean on) { typing = on; look(); }
+    private static void look() { if (live != null && live.dot != null && live.panel == null) Ui.show(live.dot, !inApp && !typing); }
     static void apply(Context c) {
         Intent i = new Intent(c, BubbleService.class); boolean on = Mem.get(c).bubble && Settings.canDrawOverlays(c);
         if (on) c.startForegroundService(i); else c.stopService(i);
@@ -69,7 +72,7 @@ public final class BubbleService extends Service {
             }
             return true;
         });
-        wm.addView(dot, at); live = this; Ui.show(dot, !inApp);
+        wm.addView(dot, at); live = this; Ui.show(dot, !inApp && !typing);
     }
     private void snap() { Rect b = wm.getMaximumWindowMetrics().getBounds(); int m = at.width / 9; at.x = at.x + at.width / 2 < b.width() / 2 ? m : b.width() - at.width - m; at.y = Math.max(at.width, Math.min(at.y, b.height() - at.height * 3)); if (dot != null) wm.updateViewLayout(dot, at); }
 
@@ -92,7 +95,7 @@ public final class BubbleService extends Service {
         l.gravity = Gravity.TOP; l.windowAnimations = android.R.style.Animation_Toast; l.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING; l.setTitle("KryTrans panel");
         wm.addView(panel, l); Ui.show(dot, false);
     }
-    private void close() { if (panel == null) return; pane.stop(); wm.removeView(panel); panel = null; pane = null; if (dot != null) Ui.show(dot, !inApp); }
+    private void close() { if (panel == null) return; pane.stop(); wm.removeView(panel); panel = null; pane = null; if (dot != null) Ui.show(dot, !inApp && !typing); }
     @Override public void onConfigurationChanged(Configuration n) { super.onConfigurationChanged(n); if (dot != null) snap(); }
     @Override public void onDestroy() { live = null; close(); if (dot != null) { wm.removeView(dot); dot = null; } super.onDestroy(); }
 }

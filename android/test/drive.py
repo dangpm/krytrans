@@ -89,7 +89,7 @@ def ban_phim():
     sh("ime", "set", I); time.sleep(1)
     # copy tin tiếng Anh, rồi mở ô chat: bàn phím phải tự hiện tiếng Việt
     mo("Are you free to join a quick call this afternoon?"); sh("input", "keycombination", "113", "29"); time.sleep(.5); sh("input", "keycombination", "113", "31")
-    check("copy là bàn phím tự đọc tin", wait(lambda: has("Tin vừa copy:"), 25), str([x for x in texts() if "chiều" in x])); shot("ban-phim-doc-tin")
+    check("copy là bàn phím tự đọc tin", wait(lambda: has("Tin vừa copy:"), 25), str([x for x in texts() if "chiều" in x])); check("bàn phím mở thì bong bóng ẩn", find("Dịch câu vừa chép") is None); shot("ban-phim-doc-tin")
     sh("input", "keyevent", "67"); time.sleep(1); check("ô đã trống", "free" not in box(), box())
     for d in ("Chữ hoa", "Xoá", "Đổi bàn phím khác", "Xuống dòng hoặc gửi"): check("phím có hình: " + d, co_hinh(d))
     go("chieefu nay em banaj"); check("gõ Telex", box() == "chiều nay em bận", box()); go("<n roofi"); check("xoá lùi rồi gõ tiếp", box() == "chiều nay em bận rồi", box()); go(",mai ddwowcj khoong anh  "); check("gõ cả câu", box().startswith("chiều nay em bận rồi,mai được không anh."), box()); shot("ban-phim-go")
@@ -105,7 +105,7 @@ def ban_phim():
     tap("Học từ"); shot("ban-phim-hoc"); tap("invoice"); check("tra từ trên bàn phím", wait(lambda: find("Lưu") is not None, 25), str([x for x in texts() if "đơn" in x])); tap("Lưu"); check("lưu từ trên bàn phím", find("Đã lưu") is not None); shot("ban-phim-luu-tu"); tap("Bàn phím")
     go("tooi ddeens rooif"); tap("Câu mẫu"); tap("Lưu câu trong ô"); check("lưu câu mẫu", has("tôi đến rồi")); shot("ban-phim-cau-mau"); tap("Bàn phím"); sh("input", "keycombination", "113", "29"); sh("input", "keyevent", "67"); time.sleep(1)
     tap("Câu mẫu"); tap("Tiếng Anh"); check("câu mẫu tự dịch", wait(lambda: has("Đã dịch và lưu"), 30)); tap("Tiếng Anh"); check("đưa câu mẫu vào ô", wait(lambda: "here" in box().lower() or "arrived" in box().lower(), 6), box())
-    sh("cmd", "uimode", "night", "yes"); time.sleep(3); mo("chào chị"); shot("ban-phim-toi"); sh("cmd", "uimode", "night", "no"); time.sleep(2)
+    sh("cmd", "uimode", "night", "yes"); time.sleep(3); mo("chào chị"); shot("ban-phim-toi"); sh("input", "keyevent", "4"); check("đóng bàn phím thì bong bóng hiện", wait(lambda: find("Dịch câu vừa chép") is not None, 6)); sh("cmd", "uimode", "night", "no"); time.sleep(2)
     # ô mật khẩu: không có nút dịch
     sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(2); tap("Cài đặt"); a, b = mid(find("Ô nhập mã") if find("Ô nhập mã") is not None else next(y for y in nodes() if y.get("class") == "android.widget.EditText")); sh("input", "tap", str(a), str(b)); time.sleep(2); check("ô mật khẩu không có nút dịch", find("Dịch sang Anh") is None and find("Đọc tin") is None and find("Dấu cách") is not None); shot("ban-phim-mat-khau"); sh("input", "keyevent", "4")
 def so_tu():
