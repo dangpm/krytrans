@@ -42,9 +42,12 @@ public final class Ime extends InputMethodService implements Keys.Host {
         strip = u.row(6); strip.setPadding(u.dp(6), u.dp(4), u.dp(6), 0); l.addView(strip, Ui.wide());
         keys = new Keys(u, this); l.addView(keys, Ui.wide());
         list = u.col(6); list.setPadding(u.dp(8), u.dp(8), u.dp(8), u.dp(8)); panel = new ScrollView(this); panel.addView(list); l.addView(panel, new LinearLayout.LayoutParams(Ui.FILL, keys.height() * 5 + u.dp(2)));
-        l.setOnApplyWindowInsetsListener((v, i) -> { v.setPadding(0, 0, 0, u.dp(4) + i.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.tappableElement()).bottom); return i; });
+        // Chừa thanh điều hướng ngay từ đầu. Đợi hệ thống báo thì cửa sổ đã đo xong, hàng phím cuối bị cắt.
+        try { l.setPadding(0, 0, 0, foot(getSystemService(android.view.WindowManager.class).getCurrentWindowMetrics().getWindowInsets())); } catch (RuntimeException ignored) { }
+        l.setOnApplyWindowInsetsListener((v, i) -> { int b = foot(i); if (b != v.getPaddingBottom()) { v.setPadding(0, 0, 0, b); v.post(v::requestLayout); } return i; });
         clear(); return l;
     }
+    private int foot(WindowInsets i) { return u.dp(4) + i.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.tappableElement()).bottom; }
     private TextView tool(String s, Runnable r) { TextView t = u.button(s, false, r); t.setTextSize(14); t.setMinHeight(u.dp(42)); t.setPadding(u.dp(12), 0, u.dp(12), 0); return t; }
 
     @Override public void onStartInputView(EditorInfo e, boolean restarting) {

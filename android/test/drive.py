@@ -106,6 +106,8 @@ def ban_phim():
     go("tooi ddeens rooif"); tap("Câu mẫu"); tap("Lưu câu trong ô"); check("lưu câu mẫu", has("tôi đến rồi")); shot("ban-phim-cau-mau"); tap("Bàn phím"); sh("input", "keycombination", "113", "29"); sh("input", "keyevent", "67"); time.sleep(1)
     tap("Câu mẫu"); tap("Tiếng Anh"); check("câu mẫu tự dịch", wait(lambda: has("Đã dịch và lưu"), 30)); tap("Tiếng Anh"); check("đưa câu mẫu vào ô", wait(lambda: "here" in box().lower() or "arrived" in box().lower(), 6), box())
     sh("cmd", "uimode", "night", "yes"); time.sleep(3); mo("chào chị"); shot("ban-phim-toi"); sh("input", "keyevent", "4"); check("đóng bàn phím thì bong bóng hiện", wait(lambda: find("Dịch câu vừa chép") is not None, 6)); sh("cmd", "uimode", "night", "no"); time.sleep(2)
+    for k in ("yes", "no", "yes", "no"):   # bàn phím được dựng lại, hàng cuối vẫn phải đủ
+        sh("cmd", "uimode", "night", k); time.sleep(2); mo("x"); check("đủ hàng phím cuối, nền " + ("tối" if k == "yes" else "sáng"), find("Dấu cách") is not None and find("Đổi bàn phím khác") is not None); sh("input", "keyevent", "4"); time.sleep(1)
     # ô mật khẩu: không có nút dịch
     sh("am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(2); tap("Cài đặt"); a, b = mid(find("Ô nhập mã") if find("Ô nhập mã") is not None else next(y for y in nodes() if y.get("class") == "android.widget.EditText")); sh("input", "tap", str(a), str(b)); time.sleep(2); check("ô mật khẩu không có nút dịch", find("Dịch sang Anh") is None and find("Đọc tin") is None and find("Dấu cách") is not None); shot("ban-phim-mat-khau"); sh("input", "keyevent", "4")
 def so_tu():
