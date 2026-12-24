@@ -16,29 +16,28 @@ import android.widget.TextView;
 @SuppressLint("ViewConstructor")
 final class Keys extends LinearLayout {
     interface Host { void type(String s); void delete(); void enter(); void globe(); }
-    private static final String[] ABC = {"qwertyuiop", "asdfghjkl", "zxcvbnm"}, NUM = {"1234567890", "@#$%&-+()", "*\"':;!?/"}, EMO = {"😊😂🤣❤️😍🙏👍👌", "👏💪🎉🔥✅😅😭🤔", "😎🥰😢🙌☀️"};
+    private static final String[] ABC = {"1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"}, NUM = {"1234567890", "@#$%&-+()/", "=_[]{}<>|~", "*\"':;!?"}, EMO = {"😊😂🤣❤️😍🙏👍👌", "👏💪🎉🔥✅😅😭🤔", "😘😋😴🤝👋💯😡😱", "😎🥰😢🙌☀️"};
     private final Ui u; private final Host host; private int page; private boolean up, caps; private long upAt; String enter = "⏎";
     Keys(Ui u, Host h) { super(u.c); this.u = u; host = h; setOrientation(VERTICAL); setPadding(u.dp(3), u.dp(2), u.dp(3), 0); show(0); }
 
     void show(int p) {
         page = p; removeAllViews(); String[] rows = p == 0 ? ABC : p == 1 ? NUM : EMO;
-        for (int r = 0; r < 3; r++) {
-            LinearLayout l = line(); if (p == 0 && r == 1) l.addView(new View(u.c), w(.5f));
-            if (r == 2) l.addView(p == 0 ? key("⇧", caps ? "Khoá chữ hoa" : "Chữ hoa", !up && !caps, 0, this::shift) : key(p == 1 ? "☺" : "?123", p == 1 ? "Biểu tượng" : "Số và ký hiệu", true, 0, () -> show(p == 1 ? 2 : 1)), w(1.5f));
+        for (int r = 0; r < 4; r++) {
+            LinearLayout l = line(); if (p == 0 && r == 2) l.addView(new View(u.c), w(.5f));
+            if (r == 3) l.addView(p == 0 ? key("⇧", caps ? "Khoá chữ hoa" : "Chữ hoa", !up && !caps, 0, this::shift) : key(p == 1 ? "☺" : "?123", p == 1 ? "Biểu tượng" : "Số và ký hiệu", true, 0, () -> show(p == 1 ? 2 : 1)), w(1.5f));
             java.text.BreakIterator b = java.text.BreakIterator.getCharacterInstance(); b.setText(rows[r]);
             for (int a = b.first(), z = b.next(); z != java.text.BreakIterator.DONE; a = z, z = b.next()) { String s = rows[r].substring(a, z), v = p == 0 && (up || caps) ? s.toUpperCase() : s; l.addView(key(v, v, false, 1, () -> { host.type(v); if (up && page == 0) { up = false; show(0); } }), w(1)); }
-            if (r == 2) l.addView(key("⌫", "Xoá", true, 2, host::delete), w(1.5f)); if (p == 0 && r == 1) l.addView(new View(u.c), w(.5f));
+            if (r == 3) l.addView(key("⌫", "Xoá", true, 2, host::delete), w(1.5f)); if (p == 0 && r == 2) l.addView(new View(u.c), w(.5f));
         }
         LinearLayout l = line(); l.addView(key(p == 0 ? "?123" : "abc", p == 0 ? "Số và ký hiệu" : "Chữ cái", true, 0, () -> show(p == 0 ? 1 : 0)), w(1.5f));
         l.addView(key("⌨", "Đổi bàn phím khác", true, 0, host::globe), w(1)); l.addView(key(",", "Dấu phẩy", false, 1, () -> host.type(",")), w(1)); l.addView(key("dấu cách", "Dấu cách", false, 1, () -> host.type(" ")), w(4));
         l.addView(key(".", "Dấu chấm", false, 1, () -> host.type(".")), w(1)); l.addView(key(enter, "Xuống dòng hoặc gửi", true, 0, host::enter), w(1.5f));
     }
-    /** Đầu câu thì tự viết hoa, không đụng tới khi đang khoá chữ hoa. */
-    void auto(boolean cap) { if (page == 0 && !caps && up != cap) { up = cap; show(0); } }
     void enter(String s) { if (!enter.equals(s)) { enter = s; show(page); } }
     private void shift() { long n = System.currentTimeMillis(); if (caps) { caps = up = false; } else if (up && n - upAt < 400) { caps = true; } else up = !up; upAt = n; show(0); }
 
-    private LinearLayout line() { LinearLayout l = new LinearLayout(u.c); addView(l, new LayoutParams(Ui.FILL, u.dp(52))); return l; }
+    private LinearLayout line() { LinearLayout l = new LinearLayout(u.c); addView(l, new LayoutParams(Ui.FILL, height())); return l; }
+    int height() { return u.dp(u.c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? 38 : 48); }
     private static LayoutParams w(float x) { return new LayoutParams(0, Ui.FILL, x); }
     /** act: 0 bấm khi nhả tay, 1 gõ ngay khi chạm, 2 giữ để lặp lại. */
     @SuppressLint("ClickableViewAccessibility")

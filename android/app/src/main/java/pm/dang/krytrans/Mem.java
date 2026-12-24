@@ -18,8 +18,9 @@ final class Mem {
     static final int[] DAYS = {1, 3, 7, 16, 35, 90, 180};
     private static Mem one;
     private final SharedPreferences p;
-    String about, style, model; boolean bubble, autoRead;
-    final JSONArray terms, rules, examples, cards;
+    static final String SHORTS = "dc = được\nko = không\ncx = cũng\nmn = mọi người\nntn = như thế nào";
+    String about, style, model, tone, shorts; boolean bubble, autoRead, keepClips; private long clipAt;
+    final JSONArray terms, rules, examples, cards, snips, clips;
     private record Turn(String source, String target, long at) {}
     private final ArrayDeque<Turn> turns = new ArrayDeque<>();   // chỉ nằm trong RAM
 
@@ -27,11 +28,14 @@ final class Mem {
     private Mem(Context c) {
         p = c.getSharedPreferences("memory", Context.MODE_PRIVATE);
         about = p.getString("about", ""); style = p.getString("style", STYLE); model = p.getString("model", Api.SONNET); bubble = p.getBoolean("bubble", false); autoRead = p.getBoolean("autoRead", true);
+        tone = p.getString("tone", ""); shorts = p.getString("shorts", SHORTS); keepClips = p.getBoolean("keepClips", true); clipAt = p.getLong("clipAt", 0); clips = arr("clips"); snips = arr("snips");
+        if (!p.contains("snips")) { snips.put(obj("vi", "Cảm ơn bạn nhiều nhé", "en", "Thanks so much!")); snips.put(obj("vi", "Để mình kiểm tra rồi báo lại nhé", "en", "Let me check and get back to you.")); snips.put(obj("vi", "Mình đang trên đường tới", "en", "I'm on my way.")); }
         terms = arr("terms"); rules = arr("rules"); examples = arr("examples"); cards = arr("cards");
     }
     private JSONArray arr(String k) { try { return new JSONArray(p.getString(k, "[]")); } catch (JSONException e) { return new JSONArray(); } }
     synchronized void save() {
         p.edit().putString("about", about).putString("style", style).putString("model", model).putBoolean("bubble", bubble).putBoolean("autoRead", autoRead)
+            .putString("tone", tone).putString("shorts", shorts).putBoolean("keepClips", keepClips).putLong("clipAt", clipAt).putString("clips", clips.toString()).putString("snips", snips.toString())
             .putString("terms", terms.toString()).putString("rules", rules.toString()).putString("examples", examples.toString()).putString("cards", cards.toString()).apply();
     }
     static List<JSONObject> list(JSONArray a) { List<JSONObject> l = new ArrayList<>(); for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); if (o != null) l.add(o); } return l; }
@@ -51,6 +55,22 @@ final class Mem {
         save();
     }
     synchronized String termText() { StringBuilder b = new StringBuilder(); for (JSONObject t : list(terms)) b.append(t.optString("source")).append(t.optString("target").isEmpty() ? "" : " = " + t.optString("target")).append('\n'); return b.toString().trim(); }
+
+    // ---- cho bàn phím ----
+    /** Chữ tắt thì trả về chữ đầy đủ, không có thì null. */
+    String full(String... keys) { for (String l : shorts.split("\n")) { String[] x = l.split("=", 2); if (x.length == 2 && !x[1].isBlank()) for (String k : keys) if (!k.isEmpty() && x[0].trim().equalsIgnoreCase(k)) return x[1].trim(); } return null; }
+    synchronized void addSnip(String v, String e) { int i = find(snips, "vi", v); if (i >= 0) snips.remove(i); snips.put(obj("vi", v, "en", e)); save(); }
+    synchronized void dropSnip(String v) { int i = find(snips, "vi", v); if (i >= 0) { snips.remove(i); save(); } }
+    /** Mã OTP, khoá và mật khẩu thì không giữ, kể cả khi app nguồn quên đánh dấu. */
+    static boolean secretLike(String t) { return t.matches("\\d{4,8}") || t.matches("(sk|kt|ghp|ol_api|eyJ)[-_A-Za-z0-9.]{8,}") || t.matches("(?!https?:)(?=.*[0-9])(?=.*[A-Za-z])[^\\s/@]{12,}"); }
+    synchronized void addClip(String t, long at) {
+        if (!keepClips || at <= clipAt) return; clipAt = at; if (t.isEmpty() || t.length() > 4000 || secretLike(t)) return;
+        int i = find(clips, "text", t); JSONObject o = i >= 0 ? (JSONObject) clips.remove(i) : obj("text", t); clips.put(o); int free = 0;
+        for (int k = clips.length() - 1; k >= 0; k--) if (!clips.optJSONObject(k).optBoolean("pin") && ++free > 20) clips.remove(k); save();
+    }
+    synchronized void pinClip(JSONObject o) { try { o.put("pin", !o.optBoolean("pin")); } catch (JSONException ignored) { } save(); }
+    synchronized void dropClip(String t) { int i = find(clips, "text", t); if (i >= 0) { clips.remove(i); save(); } }
+    synchronized void clearClips(boolean all) { for (int k = clips.length() - 1; k >= 0; k--) if (all || !clips.optJSONObject(k).optBoolean("pin")) clips.remove(k); save(); }
 
     // ---- sổ từ, ôn giãn cách ----
     synchronized boolean hasCard(String t) { return find(cards, "term", t) >= 0; }

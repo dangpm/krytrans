@@ -106,11 +106,16 @@ public final class MainActivity extends Activity {
 
         boolean ime = imeOn();
         LinearLayout i = block(l, "Bàn phím KryTrans", "Gõ, đọc tin và dịch trên cùng một bàn phím. Copy tin tiếng Anh là thấy tiếng Việt ngay trên bàn phím. Gõ tiếng Việt rồi bấm Dịch sang Anh, câu trong ô đổi tại chỗ.");
-        i.addView(u.label("Khi bật, máy sẽ cảnh báo bàn phím có thể đọc chữ bạn gõ. Chữ bạn gõ ở lại trong máy, chỉ được gửi đi khi bạn bấm Dịch.", 15, u.dim));
+        i.addView(u.label("Khi bật, máy sẽ cảnh báo bàn phím có thể đọc chữ bạn gõ. Chữ bạn gõ ở lại trong máy, chỉ được gửi đi khi bạn bấm Dịch, đổi giọng, dịch câu mẫu hoặc tra từ.", 15, u.dim));
         i.addView(u.button(ime ? "1. Đã bật trong máy" : "1. Bật bàn phím KryTrans", !ime, () -> launch(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))), Ui.wide());
         i.addView(u.button("2. Chọn làm bàn phím chính", ime, () -> getSystemService(InputMethodManager.class).showInputMethodPicker()), Ui.wide());
         i.addView(u.button(mem.autoRead ? "Tự dịch tin vừa copy: đang bật" : "Tự dịch tin vừa copy: đang tắt", false, () -> { mem.autoRead = !mem.autoRead; mem.save(); open(2); }), Ui.wide());
+        i.addView(u.button(mem.keepClips ? "Lịch sử copy: đang bật" : "Lịch sử copy: đang tắt", false, () -> { mem.keepClips = !mem.keepClips; if (!mem.keepClips) mem.clearClips(true); mem.save(); open(2); }), Ui.wide());
         i.addView(u.field("Gõ thử ở đây", true), Ui.wide());
+
+        LinearLayout g = block(l, "Gõ tắt", "Gõ chữ bên trái rồi bấm dấu cách, bàn phím thay bằng chữ bên phải. Bấm Xoá ngay sau đó để lấy lại.");
+        EditText sh = area(g, "Mỗi dòng một cặp", mem.shorts, "stk = số tài khoản của bạn");
+        TextView[] sg = new TextView[1]; sg[0] = u.button("Lưu gõ tắt", false, () -> { mem.shorts = sh.getText().toString().trim(); mem.save(); sg[0].setText("Đã lưu gõ tắt"); sg[0].postDelayed(() -> sg[0].setText("Lưu gõ tắt"), 1500); }); g.addView(sg[0], Ui.wide());
 
         block(l, "Cách khác", "Bôi đen chữ ở app bất kỳ rồi chọn KryTrans trong menu. Hoặc thêm ô KryTrans vào bảng cài đặt nhanh, chép tin rồi chạm vào ô đó.");
 
@@ -123,7 +128,7 @@ public final class MainActivity extends Activity {
         t.addView(u.button("Nạp file bộ từ từ bản Mac", false, () -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 7)), Ui.wide()); if (!packNote.isEmpty()) t.addView(u.label(packNote, 15, u.dim));
         List<JSONObject> rules = Mem.list(mem.rules);
         if (!rules.isEmpty()) { LinearLayout x = block(l, "Điều đã học từ góp ý", null); for (JSONObject o : rules) { LinearLayout w = u.row(10); w.addView(u.label(o.optString("text"), 16, u.text), Ui.grow()); w.addView(u.button("Xoá", false, () -> { mem.dropRule(o.optString("text")); open(2); })); x.addView(w, Ui.wide()); } }
-        block(l, "Riêng tư", "Câu cần dịch và vài câu trong 30 phút gần nhất được gửi tới Claude, qua hub nếu dùng mã team. Khi chạm bong bóng, hoặc khi mở bàn phím KryTrans trong app nhắn tin, app dịch chữ bạn vừa copy, trừ thứ được đánh dấu là mật khẩu hay mã OTP. App không tự gửi tin.");
+        block(l, "Riêng tư", "Câu cần dịch và vài câu trong 30 phút gần nhất được gửi tới Claude, qua hub nếu dùng mã team. Khi chạm bong bóng, hoặc khi mở bàn phím KryTrans trong app nhắn tin, app dịch chữ bạn vừa copy, trừ thứ được đánh dấu là mật khẩu hay mã OTP. Lịch sử copy, câu mẫu và gõ tắt chỉ nằm trong máy; tắt lịch sử copy là xoá sạch. App không tự gửi tin.");
         l.addView(u.label("KryTrans " + ver() + " thử nghiệm", 14, u.dim));
     }
     private String ver() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
